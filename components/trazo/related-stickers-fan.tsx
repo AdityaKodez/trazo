@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { memo, useEffect, useMemo, useState } from "react";
 import type { StickerCategory } from "trazo/core";
 import { Sticker } from "trazo/scribble";
@@ -26,6 +27,8 @@ const FAN_POSE_CLASSES = [
   "rotate-[6deg] -translate-y-[1.5px]",
   "-rotate-[4deg] translate-y-[2px]",
 ] as const;
+const stickerClassName =
+  "drop-shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-[filter] duration-150 hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.16)]";
 
 export interface RelatedStickersFanProps {
   stickerId: string;
@@ -75,8 +78,10 @@ export const RelatedStickersFan = memo(function RelatedStickersFan({
     [stickerId, activeColorHex, searchQuery, personalizationReady],
   );
 
-  // Lazy-load ONLY the 2–4 category chunks needed by the 5 picks.
+  // Only recoloring needs the definitions. Original-color previews can use
+  // the same static SVGs as the category strip.
   useEffect(() => {
+    if (!displayColor) return;
     const missing = new Set<StickerCategory>();
     for (const item of related) {
       if (!isCategoryLoaded(item.category)) {
@@ -84,9 +89,9 @@ export const RelatedStickersFan = memo(function RelatedStickersFan({
       }
     }
     if (missing.size > 0) {
-      void loadCategories(missing);
+      void loadCategories(missing).catch(console.error);
     }
-  }, [related]);
+  }, [related, displayColor]);
 
   // Clear hover label if the hovered sticker is no longer in the current fan.
   const activeHoveredItem = hoveredId
@@ -156,7 +161,18 @@ export const RelatedStickersFan = memo(function RelatedStickersFan({
                   def={def}
                   size={28}
                   color={displayColor}
-                  className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-[filter] duration-150 hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.16)]"
+                  className={stickerClassName}
+                />
+              ) : !displayColor ? (
+                <Image
+                  src={`/library/${item.id}/sticker.svg`}
+                  alt=""
+                  width={28}
+                  height={28}
+                  unoptimized
+                  fetchPriority="low"
+                  draggable={false}
+                  className={stickerClassName}
                 />
               ) : (
                 <span

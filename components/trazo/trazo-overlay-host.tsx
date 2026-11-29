@@ -14,7 +14,7 @@ const LazyTrazoOverlay = dynamic(
 
 /**
  * Keeps the global Cmd+K / `/` shortcut active on initial load while deferring
- * the heavy library & detail dialog chunk until the overlay is actually opened.
+ * the library and detail dialog chunk until visitors show intent to use it.
  */
 export function TrazoOverlayHost({ stars }: { stars: number | null }) {
   const { overlayOpen } = useTrazoOverlayState();

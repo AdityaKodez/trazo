@@ -363,6 +363,10 @@ function ResetStickersPill() {
   );
 }
 
+function preloadTrazoOverlay() {
+  void import("@/components/trazo/trazo-overlay").catch(console.error);
+}
+
 export const BottomDock = memo(function BottomDock() {
   const { paletteId } = useTrazoCanvasState();
   const { centerCanvas, openLibraryGrid } = useTrazoActions();
@@ -420,6 +424,11 @@ export const BottomDock = memo(function BottomDock() {
       <DockSlot index={2}>
         <button
           type="button"
+          onPointerDown={preloadTrazoOverlay}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") preloadTrazoOverlay();
+          }}
+          onFocus={preloadTrazoOverlay}
           onClick={openLibraryGrid}
           aria-label={t.libraryAriaLabel(STICKER_COUNT)}
           aria-keyshortcuts="Meta+K Control+K"

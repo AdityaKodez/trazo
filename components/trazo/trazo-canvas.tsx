@@ -15,7 +15,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
@@ -41,6 +40,11 @@ import {
   canvasZones,
   type ResolvedCanvasStickerPlacement,
 } from "@/config/canvas";
+import {
+  canvasPositionStyle,
+  canvasStickerSizeStyle,
+  getCanvasViewportLayout,
+} from "@/config/canvas-viewport";
 import { getMessages } from "@/config/i18n/messages";
 import { getLocalizedStickerName } from "@/config/i18n/stickers";
 import { resolveStickerColor } from "@/config/palette";
@@ -72,15 +76,15 @@ const CULL_BUCKET_PX = 120;
 // Tight buffers keep initial mount lean while staying ahead of fast drags.
 const DESKTOP_RENDER_BUFFER_PX = 240;
 const DESKTOP_PREFETCH_BUFFER_PX = 440;
-const MOBILE_RENDER_BUFFER_PX = 220;
-const MOBILE_PREFETCH_BUFFER_PX = 440;
+const MOBILE_RENDER_BUFFER_PX = 140;
+const MOBILE_PREFETCH_BUFFER_PX = 240;
 const IDLE_PREFETCH_TIMEOUT_MS = 2000;
 
 const DEFAULT_CANVAS_MESSAGES = getMessages("en").canvas;
-
-const emptySubscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
+const FALLBACK_VIEWPORT_SIZE = { width: 1440, height: 900 };
+const INITIAL_CANVAS_PLACEMENTS = canvasPlacements
+  .map((placement, index) => ({ placement, index }))
+  .filter(({ placement }) => placement.category === "ocean");
 
 // Silky weighted paper follow spring: responsive during drag, plush on settle
 const PAPER_FOLLOW_SPRING = {
@@ -229,9 +233,6 @@ interface CanvasStickerProps {
   index: number;
   isInitialRing: boolean;
   color: string | undefined;
-  posScaleX: number;
-  posScaleY: number;
-  stickerScale: number;
   offset: StickerOffset | undefined;
   isShaking: boolean;
   isPeeled: boolean;
@@ -257,9 +258,6 @@ const CanvasSticker = memo(function CanvasSticker({
   index,
   isInitialRing,
   color: stickerColor,
-  posScaleX,
-  posScaleY,
-  stickerScale,
   offset,
   isShaking,
   isPeeled,
@@ -275,9 +273,6 @@ const CanvasSticker = memo(function CanvasSticker({
 
   const worldX = placement.x + (offset?.x ?? 0);
   const worldY = placement.y + (offset?.y ?? 0);
-  const px = Math.round(worldX * posScaleX);
-  const py = Math.round(worldY * posScaleY);
-  const renderedSize = Math.round(placement.size * stickerScale);
   const radialDist = Math.hypot(placement.x, placement.y);
   const staggerDelayMs = Math.round(
     Math.min(420, (radialDist / 1150) * 340 + (index % 5) * 16),
@@ -301,11 +296,11 @@ const CanvasSticker = memo(function CanvasSticker({
     <div
       ref={outerRef}
       style={{
-        transform: `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`,
+        ...canvasPositionStyle(worldX, worldY),
         zIndex: wrapperZIndex,
       }}
       className={cn(
-        "absolute left-0 top-0 w-max",
+        "canvas-positioned absolute left-0 top-0 w-max",
         isPeeled && "will-change-transform",
         isResetting && !reduceMotion && "canvas-sticker-resetting",
       )}
@@ -350,10 +345,11 @@ const CanvasSticker = memo(function CanvasSticker({
           >
             <Sticker
               def={def}
-              size={renderedSize}
+              size={placement.size}
+              style={canvasStickerSizeStyle(placement.size)}
               color={stickerColor}
               className={cn(
-                "pointer-events-none relative z-10 transition-[filter,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                "canvas-sticker-art pointer-events-none relative z-10 transition-[filter,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
                 isPeeled
                   ? "pointer-fine:drop-shadow-[0_18px_22px_rgba(24,23,21,0.22)]"
                   : "pointer-fine:group-hover:drop-shadow-[0_10px_14px_rgba(0,0,0,0.14)]",
@@ -384,12 +380,9 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   const loaderVersion = useStickerLoaderVersion();
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
-  const [viewportSize, setViewportSize] = useState({ width: 1440, height: 900 });
+  const [measuredViewport, setMeasuredViewport] = useState<{ width: number; height: number } | null>(null);
+  const hasMeasuredViewport = measuredViewport !== null;
+  const viewportSize = measuredViewport ?? FALLBACK_VIEWPORT_SIZE;
   const [cameraBucket, setCameraBucket] = useState({ cx: 0, cy: 0 });
   const [hasInteracted, setHasInteracted] = useState(false);
   const isInteracted = hasInteracted || cameraTarget.seq > 0;
@@ -485,16 +478,18 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   }, []);
 
   useEffect(() => {
-    function updateSize() {
-      if (!viewportRef.current) return;
-      setViewportSize({
-        width: viewportRef.current.clientWidth || window.innerWidth,
-        height: viewportRef.current.clientHeight || window.innerHeight,
-      });
-    }
-    updateSize();
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      const height = Math.round(entry.contentRect.height);
+      if (!width || !height) return;
+      setMeasuredViewport((previous) =>
+        previous?.width === width && previous.height === height ? previous : { width, height },
+      );
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
   }, []);
 
   // Track quantized camera position so viewport culling updates smoothly as you pan
@@ -517,23 +512,17 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
     paletteId === "ink" ? "var(--scribble-ink)" : resolveStickerColor(paletteId);
 
   const isMobileViewport = viewportSize.width < 640;
-  const isTabletViewport = viewportSize.width >= 640 && viewportSize.width < 768;
-  const posScaleX = isMobileViewport ? 0.62 : isTabletViewport ? 0.82 : 1;
-  const posScaleY = isMobileViewport ? 0.68 : isTabletViewport ? 0.86 : 1;
-  const stickerScale = isMobileViewport ? 0.76 : isTabletViewport ? 0.9 : 1;
-  const heroOffsetY = isMobileViewport ? -22 : isTabletViewport ? -10 : 0;
+  const { x: posScaleX, y: posScaleY } = getCanvasViewportLayout(viewportSize.width);
 
   // Determine which placements are inside the visible viewport + buffer, and
   // separate immediately on-screen categories from outer-quadrant prefetches
   // so initial mount doesn't burst ~920 KB of off-screen category chunks.
   const { visiblePlacements, immediateCategories, deferredCategories } = useMemo(() => {
-    // During SSR and initial hydration, only render the inner ocean showcase ring
-    // so SSR HTML stays lightweight (~100 KB instead of 2+ MB) with zero mismatch.
-    if (!mounted) {
+    // Use the ocean ring until the browser reports real bounds. CSS already
+    // positions the ring at the correct breakpoint during SSR and hydration.
+    if (!hasMeasuredViewport) {
       return {
-        visiblePlacements: canvasPlacements
-          .map((placement, index) => ({ placement, index }))
-          .filter(({ placement }) => placement.category === "ocean"),
+        visiblePlacements: INITIAL_CANVAS_PLACEMENTS,
         immediateCategories: [] as StickerCategory[],
         deferredCategories: [] as StickerCategory[],
       };
@@ -593,7 +582,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       deferredCategories: [...deferred],
     };
   }, [
-    mounted,
+    hasMeasuredViewport,
     isInteracted,
     isMobileViewport,
     cameraBucket.cx,
@@ -608,19 +597,23 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   ]);
 
   useEffect(() => {
-    if (!mounted || immediateCategories.length === 0) return;
-    void loadCategories(immediateCategories);
-  }, [mounted, immediateCategories]);
+    if (immediateCategories.length === 0) return;
+    void loadCategories(immediateCategories).catch(console.error);
+  }, [immediateCategories]);
 
   useEffect(() => {
-    if (!mounted || deferredCategories.length === 0) return;
+    if (deferredCategories.length === 0) return;
     if (isInteracted) {
-      void loadCategories(deferredCategories);
+      void loadCategories(deferredCategories).catch(console.error);
       return;
     }
 
+    // A resting phone can see most of the inner ring without speculative
+    // requests. Start fetching ahead when they actually move the canvas.
+    if (isMobileViewport) return;
+
     const trigger = () => {
-      void loadCategories(deferredCategories);
+      void loadCategories(deferredCategories).catch(console.error);
     };
 
     if (typeof window.requestIdleCallback === "function") {
@@ -632,7 +625,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
 
     const timerId = window.setTimeout(trigger, IDLE_PREFETCH_TIMEOUT_MS);
     return () => window.clearTimeout(timerId);
-  }, [mounted, isInteracted, deferredCategories]);
+  }, [isMobileViewport, isInteracted, deferredCategories]);
 
   const getPanBounds = useCallback(() => {
     const scaledWorldW = CANVAS_WORLD.width * posScaleX;
@@ -989,7 +982,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         if (state.outerEl) {
           const px = Math.round((placement.x + state.currentOffsetX) * posScaleX);
           const py = Math.round((placement.y + state.currentOffsetY) * posScaleY);
-          state.outerEl.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+          state.outerEl.style.setProperty("--canvas-drag-position", `${px}px, ${py}px`);
         }
         if (state.btnEl && !reduceMotion) {
           const dragLean = clamp(state.vx * 0.012, -10, 10);
@@ -1043,11 +1036,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         if (!state.peeled) return;
 
         const cancelled = endEvent.type === "pointercancel";
-        if (cancelled) {
-          state.currentOffsetX = state.startOffsetX;
-          state.currentOffsetY = state.startOffsetY;
-        }
-        paintPosition();
+        state.outerEl?.style.removeProperty("--canvas-drag-position");
         state.btnEl?.style.removeProperty("--sticker-drag-rot");
         setDraggingStickerId(null);
         if (cancelled) return;
@@ -1197,33 +1186,24 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
           className="paper-dot-grid pointer-events-none absolute"
         />
 
-        {/* Centered Home View at (0, heroOffsetY) */}
+        {/* The hero starts with the responsive offset before hydration. */}
         <div
-          style={{
-            transform: `translate3d(0px, ${heroOffsetY}px, 0) translate(-50%, -50%)`,
-          }}
-          className="absolute left-0 top-0 w-max"
+          className="absolute left-0 top-[-22px] w-max -translate-x-1/2 -translate-y-1/2 sm:top-[-10px] md:top-0"
         >
           <HomeView npmDownloads={npmDownloads} />
         </div>
 
         {/* Single-line handwritten zone labels (never wrap, zero wireframe subtitles) */}
-        {canvasZones.map((zone) => {
-          const zx = Math.round(zone.x * posScaleX);
-          const zy = Math.round(zone.y * posScaleY);
-          return (
-            <div
-              key={zone.id}
-              aria-hidden
-              style={{
-                transform: `translate3d(${zx}px, ${zy}px, 0) translate(-50%, -50%)`,
-              }}
-              className="pointer-events-none absolute left-0 top-0 w-max whitespace-nowrap text-center"
-            >
-              <CanvasZoneLabel zoneId={zone.id} />
-            </div>
-          );
-        })}
+        {canvasZones.map((zone) => (
+          <div
+            key={zone.id}
+            aria-hidden
+            style={canvasPositionStyle(zone.x, zone.y)}
+            className="canvas-positioned pointer-events-none absolute left-0 top-0 w-max whitespace-nowrap text-center"
+          >
+            <CanvasZoneLabel zoneId={zone.id} />
+          </div>
+        ))}
 
         {/* Handwritten Pin + Ink X testimonials aligned around the perimeter */}
         {canvasTestimonials.map((item, index) => (
@@ -1232,9 +1212,6 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
             item={item}
             index={index}
             activeColor={stickerColor}
-            posScaleX={posScaleX}
-            posScaleY={posScaleY}
-            isMobileViewport={isMobileViewport}
             reduceMotion={reduceMotion}
             onFocusItem={handleTestimonialFocus}
             onClickItem={handleTestimonialClick}
@@ -1262,9 +1239,6 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
               index={index}
               isInitialRing={placement.category === "ocean"}
               color={stickerColor}
-              posScaleX={posScaleX}
-              posScaleY={posScaleY}
-              stickerScale={stickerScale}
               offset={stickerOffsets[placement.id]}
               isShaking={isShaking}
               isPeeled={isPeeled}

@@ -18,7 +18,6 @@ import { CANVAS_WORLD, findCanvasPlacement } from "@/config/canvas";
 import { type PaletteId } from "@/config/palette";
 import { playLocateShakeSound, playStickerResetSound } from "@/lib/sound";
 import {
-  loadAllCategories,
   loadStickerById,
   useStickerDef,
 } from "@/lib/sticker-loader";
@@ -293,12 +292,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (overlay.open && overlay.view === "grid") {
-      void loadAllCategories();
-    }
-  }, [overlay.open, overlay.view]);
-
-  useEffect(() => {
     function handlePopState() {
       const next = parseOverlayRoute(window.location.pathname);
       const current = overlayRef.current;
@@ -316,7 +309,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   }, [applyOverlay]);
 
   const openLibraryGrid = useCallback(() => {
-    void loadAllCategories();
     applyOverlay({ ...overlayRef.current, open: true, view: "grid" }, "/library");
   }, [applyOverlay]);
 

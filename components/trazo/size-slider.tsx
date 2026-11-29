@@ -4,7 +4,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -88,7 +87,7 @@ export const SizeSlider = memo(function SizeSlider({
     [maxIndex],
   );
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const node = trackRef.current;
     if (!node) return;
 
@@ -102,10 +101,9 @@ export const SizeSlider = memo(function SizeSlider({
       hasMeasuredRef.current = true;
     };
 
-    syncWidth(node.clientWidth);
-
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? node.clientWidth;
+    // Use the browser's layout result so opening details doesn't force layout.
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
       if (width > 0 && Math.abs(width - trackWidthMV.get()) > 0.5) {
         syncWidth(width);
       }

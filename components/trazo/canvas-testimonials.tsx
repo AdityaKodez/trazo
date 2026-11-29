@@ -5,6 +5,7 @@ import { m } from "motion/react";
 import { memo, type FocusEvent, type MouseEvent } from "react";
 
 import { ArrowUpRight, XLogo } from "@/components/trazo/icons";
+import { canvasPositionStyle } from "@/config/canvas-viewport";
 import { getMessages } from "@/config/i18n/messages";
 import {
   type CanvasTestimonial,
@@ -56,9 +57,6 @@ interface CanvasTestimonialScribbleProps {
   item: CanvasTestimonial;
   index: number;
   activeColor: string | undefined;
-  posScaleX: number;
-  posScaleY: number;
-  isMobileViewport: boolean;
   reduceMotion: boolean | null;
   onFocusItem: (
     item: CanvasTestimonial,
@@ -72,9 +70,6 @@ export const CanvasTestimonialScribble = memo(
     item,
     index,
     activeColor,
-    posScaleX,
-    posScaleY,
-    isMobileViewport,
     reduceMotion,
     onFocusItem,
     onClickItem,
@@ -85,21 +80,14 @@ export const CanvasTestimonialScribble = memo(
       item.fullQuote,
     );
     const isCjkQuote = CJK_CHAR_RE.test(item.quote);
-    const px = Math.round(item.x * posScaleX);
-    const py =
-      isMobileViewport && item.mobileY !== undefined
-        ? item.mobileY
-        : Math.round(item.y * posScaleY);
     const strokeColor = activeColor ?? item.accent;
     const isRight = item.align === "right";
     const isCenter = item.align === "center";
 
     return (
       <div
-        style={{
-          transform: `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`,
-        }}
-        className="absolute left-0 top-0 z-10 w-max"
+        style={canvasPositionStyle(item.x, item.y, item.mobileY)}
+        className="canvas-positioned absolute left-0 top-0 z-10 w-max"
       >
         <m.div
           initial={reduceMotion ? false : { opacity: 0, scale: 0.84, y: 10 }}

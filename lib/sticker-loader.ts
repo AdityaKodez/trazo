@@ -3,20 +3,6 @@ import { oceanStickers } from "trazo/catalog/ocean";
 import type { StickerCategory, StickerDef } from "trazo/core";
 import { findStickerMeta } from "trazo/meta";
 
-export const ALL_STICKER_CATEGORIES: readonly StickerCategory[] = [
-  "music",
-  "games",
-  "ocean",
-  "arrows",
-  "nature",
-  "hearts",
-  "symbols",
-  "cats",
-  "characters",
-  "school",
-  "food",
-] as const;
-
 const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef[]>> = {
   music: () => import("trazo/catalog/music").then((m) => m.musicStickers),
   games: () => import("trazo/catalog/games").then((m) => m.gamesStickers),
@@ -118,10 +104,6 @@ export function loadCategories(categories: Iterable<StickerCategory>): Promise<v
     }
   }
   return Promise.all(pending).then(() => undefined);
-}
-
-export function loadAllCategories(): Promise<void> {
-  return loadCategories(ALL_STICKER_CATEGORIES);
 }
 
 export function loadStickerById(id: string): Promise<StickerDef | undefined> {

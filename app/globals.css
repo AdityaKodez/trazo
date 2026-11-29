@@ -224,6 +224,38 @@ html[lang="ja"] {
     animation: trazo-sticker-reveal 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 
+  .canvas-positioned {
+    --canvas-position: var(--canvas-position-desktop);
+    transform: translate3d(var(--canvas-drag-position, var(--canvas-position)), 0)
+      translate(-50%, -50%);
+  }
+
+  .canvas-sticker-art {
+    --canvas-size: var(--canvas-size-desktop);
+    width: var(--canvas-size);
+    height: var(--canvas-size);
+  }
+
+  @media (width < 768px) {
+    .canvas-positioned {
+      --canvas-position: var(--canvas-position-tablet);
+    }
+
+    .canvas-sticker-art {
+      --canvas-size: var(--canvas-size-tablet);
+    }
+  }
+
+  @media (width < 640px) {
+    .canvas-positioned {
+      --canvas-position: var(--canvas-position-mobile);
+    }
+
+    .canvas-sticker-art {
+      --canvas-size: var(--canvas-size-mobile);
+    }
+  }
+
   .canvas-sticker-shake {
     animation: trazo-locate-shake 600ms ease-out both;
   }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   memo,
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -16,10 +17,12 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { starfishDef } from "trazo/catalog/ocean";
 import {
   toSvgString,
+  type StickerCategory,
   type StickerDef,
   type StickerMeta,
 } from "trazo/core";
 import {
+  findStickerMeta,
   STICKER_CATEGORY_COUNTS,
   STICKER_COUNT,
   trazoCatalogMeta,
@@ -107,7 +110,6 @@ import {
 import type { StickerExportFormat } from "@/lib/sticker-export";
 import {
   getLoadedSticker,
-  loadAllCategories,
   loadCategories,
   useStickerLoaderVersion,
 } from "@/lib/sticker-loader";
@@ -174,6 +176,38 @@ const MIX_GRADIENT =
 const highlightSpring = { type: "spring", stiffness: 700, damping: 45, mass: 0.5 } as const;
 const flipSpring = { type: "spring", stiffness: 420, damping: 24, mass: 0.55 } as const;
 const LISTBOX_ID = "trazo-sticker-listbox";
+const INITIAL_LIBRARY_TILES = 24;
+
+function loadVisibleStickerArt(ids: Iterable<string>) {
+  const categories = new Set<StickerCategory>();
+  for (const id of ids) {
+    const category = findStickerMeta(id)?.category;
+    if (category) categories.add(category);
+  }
+  void loadCategories(categories).catch(console.error);
+}
+
+function LibrarySelectionHighlight({
+  layoutId,
+  animate,
+  className,
+}: {
+  layoutId: string;
+  animate: boolean;
+  className: string;
+}) {
+  return animate ? (
+    <m.span
+      aria-hidden
+      layoutId={layoutId}
+      layoutDependency={layoutId}
+      transition={highlightSpring}
+      className={className}
+    />
+  ) : (
+    <span aria-hidden className={className} />
+  );
+}
 
 const SKILL_EXAMPLES = [
   {
@@ -404,6 +438,7 @@ interface LibraryTileProps {
   item: StickerMeta;
   def: StickerDef | undefined;
   isActive: boolean;
+  animateHighlight: boolean;
   color: string | undefined;
   reduceMotion: boolean | null;
   onHover: (id: string) => void;
@@ -415,6 +450,7 @@ const LibraryTile = memo(function LibraryTile({
   item,
   def,
   isActive,
+  animateHighlight,
   color,
   reduceMotion,
   onHover,
@@ -424,6 +460,7 @@ const LibraryTile = memo(function LibraryTile({
   return (
     <div
       id={optionId(item.id)}
+      data-sticker-id={item.id}
       role="option"
       aria-selected={isActive}
       onPointerMove={() => onHover(item.id)}
@@ -431,10 +468,9 @@ const LibraryTile = memo(function LibraryTile({
       className="library-tile group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-2 pb-2.5 pt-3.5 [content-visibility:auto] [contain-intrinsic-size:auto_108px]"
     >
       {isActive ? (
-        <m.span
-          aria-hidden
+        <LibrarySelectionHighlight
           layoutId="library-active-tile"
-          transition={reduceMotion ? { duration: 0 } : highlightSpring}
+          animate={animateHighlight}
           className="absolute inset-0 rounded-2xl bg-muted/80 ring-1 ring-inset ring-foreground/[0.06]"
         />
       ) : null}
@@ -761,7 +797,8 @@ function LibraryPalette({
   stars: number | null;
 }) {
   const { paletteId } = useTrazoCanvasState();
-  const { activeCategory, searchQuery } = useTrazoOverlayState();
+  const { activeCategory, searchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
+  const gridActive = overlayOpen && overlayView === "grid";
   const {
     setActiveCategory,
     setSearchQuery,
@@ -782,7 +819,8 @@ function LibraryPalette({
   const tabsInnerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [tabFade, setTabFade] = useState({ left: false, right: false });
+  const [gridPainted, setGridPainted] = useState(false);
+  const animateHighlights = gridPainted && !reduceMotion;
   const starPromptStatus = useStarPromptStatus();
   const [promptVerbKey, setPromptVerbKey] = useState<StarPromptVerbKey | null>(null);
   const [starPromptSeq, setStarPromptSeq] = useState(0);
@@ -826,44 +864,50 @@ function LibraryPalette({
     (starPromptStatus === "pending" && promptVerbKey !== null) || justStarred;
 
   useEffect(() => {
-    void loadAllCategories();
+    // Give the first screen a frame before mounting the offscreen options
+    // and starting shared-layout measurements.
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => {
+        startTransition(() => setGridPainted(true));
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
+    if (!gridActive) return;
     const node = tabsRef.current;
-    if (!node) return;
     const inner = tabsInnerRef.current;
+    if (!node || !inner) return;
 
+    let previousMask = "";
     const update = () => {
-      const left = node.scrollLeft > 2;
-      const right = node.scrollLeft + node.clientWidth < node.scrollWidth - 2;
-      setTabFade((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+      const scrollLeft = node.scrollLeft;
+      const left = scrollLeft > 2;
+      const right = scrollLeft + node.clientWidth < node.scrollWidth - 2;
+      const mask = left && right
+        ? "linear-gradient(to right, transparent, black 24px, black calc(100% - 28px), transparent)"
+        : left
+          ? "linear-gradient(to right, transparent, black 24px)"
+          : right
+            ? "linear-gradient(to right, black calc(100% - 28px), transparent)"
+            : "";
+      if (mask === previousMask) return;
+      previousMask = mask;
+      node.style.maskImage = mask;
+      node.style.webkitMaskImage = mask;
     };
 
-    update();
-    const rafId = window.requestAnimationFrame(update);
     node.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(node);
-    if (inner) {
-      observer.observe(inner);
-    }
+    observer.observe(inner);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
       node.removeEventListener("scroll", update);
       observer.disconnect();
     };
-  }, [locale]);
-
-  const tabMaskImage =
-    tabFade.left && tabFade.right
-      ? "linear-gradient(to right, transparent, black 24px, black calc(100% - 28px), transparent)"
-      : tabFade.left
-        ? "linear-gradient(to right, transparent, black 24px)"
-        : tabFade.right
-          ? "linear-gradient(to right, black calc(100% - 28px), transparent)"
-          : undefined;
+  }, [gridActive]);
 
   const filteredStickers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -875,26 +919,44 @@ function LibraryPalette({
       return matchesStickerSearch(item, q);
     });
   }, [activeCategory, searchQuery]);
+  const renderedStickers = useMemo(
+    () => gridPainted ? filteredStickers : filteredStickers.slice(0, INITIAL_LIBRARY_TILES),
+    [filteredStickers, gridPainted],
+  );
 
   // Keep every option in the listbox for search and keyboard navigation.
-  // Only mount heavy preview art within two rows of the scrollport.
+  // Load and mount preview art only near the scrollport.
   const [nearbyTiles, setNearbyTiles] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
+    if (!gridActive) return;
     const grid = gridRef.current;
-    if (!grid || typeof IntersectionObserver === "undefined") return;
+    if (!grid) return;
+    if (typeof IntersectionObserver === "undefined") {
+      loadVisibleStickerArt(renderedStickers.map((item) => item.id));
+      return;
+    }
+
     const observer = new IntersectionObserver((entries) => {
-      setNearbyTiles(previous => {
+      const visibleIds: string[] = [];
+      for (const entry of entries) {
+        const id = entry.target.getAttribute("data-sticker-id");
+        if (id && entry.isIntersecting) visibleIds.push(id);
+      }
+      loadVisibleStickerArt(visibleIds);
+      setNearbyTiles((previous) => {
         const next = new Set(previous);
         for (const entry of entries) {
-          if (entry.isIntersecting) next.add(entry.target.id);
-          else next.delete(entry.target.id);
+          const id = entry.target.getAttribute("data-sticker-id");
+          if (!id) continue;
+          if (entry.isIntersecting) next.add(id);
+          else next.delete(id);
         }
         return next;
       });
-    }, { root: grid, rootMargin: "200px 0px" });
+    }, { root: grid, rootMargin: "100px 0px" });
     for (const tile of grid.children) observer.observe(tile);
     return () => observer.disconnect();
-  }, [filteredStickers]);
+  }, [gridActive, renderedStickers]);
 
   // Reference loaderVersion so newly loaded category chunks immediately paint
   void loaderVersion;
@@ -911,13 +973,13 @@ function LibraryPalette({
   }
 
   function moveActive(delta: number) {
-    if (filteredStickers.length === 0) return;
-    const current = filteredStickers.findIndex((item) => item.id === activeId);
+    if (renderedStickers.length === 0) return;
+    const current = renderedStickers.findIndex((item) => item.id === activeId);
     const next = Math.min(
       Math.max((current === -1 ? 0 : current) + delta, 0),
-      filteredStickers.length - 1,
+      renderedStickers.length - 1,
     );
-    const nextId = filteredStickers[next].id;
+    const nextId = renderedStickers[next].id;
     setHoveredId(nextId);
     document.getElementById(optionId(nextId))?.scrollIntoView({ block: "nearest" });
   }
@@ -1026,7 +1088,6 @@ function LibraryPalette({
               node.scrollLeft += event.deltaY;
             }
           }}
-          style={tabMaskImage ? { maskImage: tabMaskImage, WebkitMaskImage: tabMaskImage } : undefined}
           className="shrink-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div
@@ -1035,13 +1096,13 @@ function LibraryPalette({
           >
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeCategory === tab.id;
-              const tabIcon = getLoadedSticker(tab.iconId);
               return (
                 <button
                   key={tab.id}
                   type="button"
                   aria-pressed={isActive}
                   onClick={(event) => {
+                    if (tab.id !== "all") void loadCategories([tab.id]).catch(console.error);
                     setActiveCategory(tab.id);
                     setHoveredId(null);
                     gridRef.current?.scrollTo({ top: 0 });
@@ -1057,28 +1118,29 @@ function LibraryPalette({
                   )}
                 >
                   {isActive ? (
-                    <m.span
-                      aria-hidden
+                    <LibrarySelectionHighlight
                       layoutId="library-category-pill"
-                      transition={reduceMotion ? { duration: 0 } : highlightSpring}
+                      animate={animateHighlights}
                       className="absolute inset-0 rounded-full bg-foreground"
                     />
                   ) : null}
                   <span className="relative flex size-[18px] shrink-0 items-center justify-center">
-                    {tabIcon ? (
-                      <Sticker
-                        def={tabIcon}
-                        size={18}
-                        color="mix"
-                        className={cn(
-                          "transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                          !reduceMotion &&
-                            (isActive
-                              ? "-rotate-6 scale-110"
-                              : "group-hover/tab:-rotate-6 group-hover/tab:scale-110"),
-                        )}
-                      />
-                    ) : null}
+                    <Image
+                      src={`/library/${tab.iconId}/sticker.svg`}
+                      alt=""
+                      width={18}
+                      height={18}
+                      unoptimized
+                      fetchPriority="low"
+                      draggable={false}
+                      className={cn(
+                        "transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                        !reduceMotion &&
+                          (isActive
+                            ? "-rotate-6 scale-110"
+                            : "group-hover/tab:-rotate-6 group-hover/tab:scale-110"),
+                      )}
+                    />
                   </span>
                   <span className="relative">{messages.categories[tab.id]}</span>
                   <span
@@ -1143,15 +1205,17 @@ function LibraryPalette({
               isMobile ? "min-h-0 flex-1" : "min-h-0 max-h-[min(50dvh,400px)] flex-1",
             )}
           >
-            {filteredStickers.map((item, index) => {
-              const renderPreview = index < 15 || item.id === activeId ||
-                nearbyTiles.has(optionId(item.id)) || typeof IntersectionObserver === "undefined";
+            {renderedStickers.map((item, index) => {
+              const isActive = item.id === activeId;
+              const renderPreview = index < INITIAL_LIBRARY_TILES || isActive ||
+                nearbyTiles.has(item.id) || typeof IntersectionObserver === "undefined";
               return (
                 <LibraryTile
                   key={item.id}
                   item={item}
                   def={renderPreview ? getLoadedSticker(item.id) : undefined}
-                  isActive={item.id === activeId}
+                  isActive={isActive}
+                  animateHighlight={isActive && animateHighlights}
                   color={tileColor}
                   reduceMotion={reduceMotion}
                   onHover={setHoveredId}
@@ -2295,12 +2359,16 @@ function OverlayBody({
         className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
         {overlayView === "grid" ? (
-          <LibraryPalette
-            Title={Title}
-            Description={Description}
-            isMobile={isMobile}
-            stars={stars}
-          />
+          // The tile and category highlights can project within the grid
+          // without delaying the surrounding view's exit animation.
+          <AnimatePresence initial={false}>
+            <LibraryPalette
+              Title={Title}
+              Description={Description}
+              isMobile={isMobile}
+              stars={stars}
+            />
+          </AnimatePresence>
         ) : overlayView === "detail" ? (
           <StickerDetailView Title={Title} Description={Description} stars={stars} />
         ) : (
