@@ -78,11 +78,13 @@ export interface Messages {
     locateStickerAriaLabel: (name: string) => string;
     locateOnCanvasTooltip: string;
     emptyTitle: string;
-    emptyPrefix: string;
+    emptyDescription: string;
+    emptyKeyboardMashTitle: string;
+    emptyKeyboardMashDescription: string;
+    emptyCategoryTitle: (category: string) => string;
+    searchAllCategories: string;
     resetFilters: string;
-    emptyOr: string;
     drawWithSkill: string;
-    emptySuffix: string;
     hintMove: string;
     hintOpen: string;
     hintLocate: string;
@@ -315,12 +317,14 @@ export const en: Messages = {
     stickersListboxAriaLabel: "Stickers",
     locateStickerAriaLabel: (name) => `Locate ${name} on canvas`,
     locateOnCanvasTooltip: "Locate on canvas",
-    emptyTitle: "nothing scribbled here yet",
-    emptyPrefix: "Try another word, ",
-    resetFilters: "reset filters",
-    emptyOr: ", or ",
-    drawWithSkill: "draw it with the agent skill",
-    emptySuffix: ".",
+    emptyTitle: "Nothing close yet",
+    emptyDescription: "Try a shorter name or another description.",
+    emptyKeyboardMashTitle: "Your keyboard made a doodle.",
+    emptyKeyboardMashDescription: "Try a name or describe the sticker.",
+    emptyCategoryTitle: (category) => `No matches in ${category}`,
+    searchAllCategories: "Search all categories",
+    resetFilters: "Reset filters",
+    drawWithSkill: "Draw it with the agent skill",
     hintMove: "move",
     hintOpen: "open",
     hintLocate: "locate",

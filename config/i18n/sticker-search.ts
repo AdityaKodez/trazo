@@ -159,6 +159,8 @@ export const STICKER_SEARCH_KEYWORDS: Readonly<
   "glazed-donut": ["甜甜圈", "多拿滋", "甜点", "糖霜", "甜品", "どーなつ", "スイーツ", "おやつ"],
 };
 
+export { isStickerSearchKeyboardMash } from "./keyboard-mash";
+
 /**
  * Matches a normalized lowercase query against English metadata AND Chinese/Japanese
  * display names, sticker aliases, and category aliases—independent of the active UI locale.

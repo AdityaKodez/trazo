@@ -92,7 +92,10 @@ import {
   type CategoryFilter,
 } from "@/components/trazo/trazo-experience";
 import { getMessages } from "@/config/i18n/messages";
-import { matchesStickerSearch } from "@/config/i18n/sticker-search";
+import {
+  isStickerSearchKeyboardMash,
+  matchesStickerSearch,
+} from "@/config/i18n/sticker-search";
 import { getLocalizedStickerName } from "@/config/i18n/stickers";
 import {
   findPaletteOption,
@@ -909,16 +912,36 @@ function LibraryPalette({
     };
   }, [gridActive]);
 
-  const filteredStickers = useMemo(() => {
+  const { filteredStickers, canBroadenSearch } = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return trazoCatalogMeta.filter((item) => {
+    const matches = trazoCatalogMeta.filter((item) => {
       if (activeCategory !== "all" && item.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
       return matchesStickerSearch(item, q);
     });
+    return {
+      filteredStickers: matches,
+      canBroadenSearch:
+        activeCategory !== "all" &&
+        q.length > 0 &&
+        matches.length === 0 &&
+        trazoCatalogMeta.some((item) => matchesStickerSearch(item, q)),
+    };
   }, [activeCategory, searchQuery]);
+  const hasResults = filteredStickers.length > 0;
+  const isKeyboardMash =
+    !hasResults && !canBroadenSearch && isStickerSearchKeyboardMash(searchQuery);
+  const emptyTitle = canBroadenSearch
+    ? t.emptyCategoryTitle(messages.categories[activeCategory])
+    : isKeyboardMash
+      ? t.emptyKeyboardMashTitle
+      : t.emptyTitle;
+  const emptyDescription = isKeyboardMash ? t.emptyKeyboardMashDescription : t.emptyDescription;
+  const emptyAnnouncement = canBroadenSearch
+    ? `${emptyTitle}. ${t.searchAllCategories}.`
+    : `${emptyTitle} ${emptyDescription}`;
   const renderedStickers = useMemo(
     () => gridPainted ? filteredStickers : filteredStickers.slice(0, INITIAL_LIBRARY_TILES),
     [filteredStickers, gridPainted],
@@ -985,6 +1008,7 @@ function LibraryPalette({
   }
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!activeId || event.nativeEvent.isComposing) return;
     switch (event.key) {
       case "ArrowRight":
         event.preventDefault();
@@ -1003,7 +1027,6 @@ function LibraryPalette({
         moveActive(-columnCount());
         break;
       case "Enter":
-        if (!activeId) return;
         event.preventDefault();
         if (event.metaKey || event.ctrlKey) {
           locateOnCanvas(activeId);
@@ -1012,6 +1035,13 @@ function LibraryPalette({
         }
         break;
     }
+  }
+
+  function searchAcrossCategories() {
+    setActiveCategory("all");
+    setHoveredId(null);
+    tabsRef.current?.scrollTo({ left: 0 });
+    inputRef.current?.focus();
   }
 
   return (
@@ -1028,8 +1058,8 @@ function LibraryPalette({
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-expanded="true"
-          aria-controls={LISTBOX_ID}
+          aria-expanded={hasResults}
+          aria-controls={hasResults ? LISTBOX_ID : undefined}
           aria-activedescendant={activeId ? optionId(activeId) : undefined}
           aria-autocomplete="list"
           aria-label={t.searchAriaLabel}
@@ -1157,9 +1187,22 @@ function LibraryPalette({
           </div>
         </div>
 
+        <p role="status" className="sr-only">{hasResults ? "" : emptyAnnouncement}</p>
+
         {/* Sticker grid */}
-        {filteredStickers.length === 0 ? (
+        {!hasResults ? (
           <div className="flex flex-col items-center justify-center px-6 pb-12 pt-8 text-center">
+            {canBroadenSearch ? null : (
+              <Image
+                src={`/library/${isKeyboardMash ? "zigzag-scribble" : "question-mark"}/sticker.svg`}
+                alt=""
+                width={40}
+                height={40}
+                unoptimized
+                draggable={false}
+                className="mb-2 size-10 -rotate-6 object-contain"
+              />
+            )}
             <p
               className={cn(
                 "text-foreground",
@@ -1168,31 +1211,44 @@ function LibraryPalette({
                   : "text-base font-semibold",
               )}
             >
-              {t.emptyTitle}
+              {emptyTitle}
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t.emptyPrefix}
+            {canBroadenSearch ? (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveCategory("all");
-                  inputRef.current?.focus();
-                }}
-                className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
+                onClick={searchAcrossCategories}
+                className="group mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-1 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {t.resetFilters}
+                <span className="underline decoration-foreground/35 underline-offset-4 group-hover:decoration-foreground">
+                  {t.searchAllCategories}
+                </span>
+                <span aria-hidden="true" className="text-muted-foreground">→</span>
               </button>
-              {t.emptyOr}
-              <button
-                type="button"
-                onClick={openAgentSkill}
-                className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground"
-              >
-                {t.drawWithSkill}
-              </button>
-              {t.emptySuffix}
-            </p>
+            ) : (
+              <p className="mt-2 max-w-[34ch] text-balance text-xs text-muted-foreground">{emptyDescription}</p>
+            )}
+            {isKeyboardMash ? null : (
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-xs text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    searchAcrossCategories();
+                  }}
+                  className="min-h-8 rounded-sm px-0.5 font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t.resetFilters}
+                </button>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={openAgentSkill}
+                  className="min-h-8 rounded-sm px-0.5 font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t.drawWithSkill}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div
