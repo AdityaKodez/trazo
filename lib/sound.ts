@@ -370,3 +370,57 @@ export function playStickerResetSound(): void {
     });
   });
 }
+
+/**
+ * Tactile wooden/matte dice-tumble rattle followed by a soft settling tap.
+ */
+export function playDiceRollSound(): void {
+  withReadyAudioContext((ctx) => {
+    const now = ctx.currentTime;
+    const clacks = [
+      { offset: 0.015, freq: 520, band: 1750, gain: 0.042 },
+      { offset: 0.105, freq: 640, band: 2100, gain: 0.05 },
+      { offset: 0.21, freq: 470, band: 1550, gain: 0.044 },
+      { offset: 0.325, freq: 590, band: 1900, gain: 0.036 },
+      { offset: 0.425, freq: 390, band: 1350, gain: 0.052 },
+    ];
+
+    for (const clack of clacks) {
+      const start = now + clack.offset;
+      const jitter = 0.94 + Math.random() * 0.12;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(clack.band * jitter, start);
+      filter.Q.value = 2.6;
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.0001, start);
+      noiseGain.gain.linearRampToValueAtTime(clack.gain * 0.65, start + 0.004);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.028);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(start);
+      noise.stop(start + 0.032);
+
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(clack.freq * jitter, start);
+      osc.frequency.exponentialRampToValueAtTime(clack.freq * 0.62 * jitter, start + 0.032);
+
+      const oscGain = ctx.createGain();
+      oscGain.gain.setValueAtTime(0.0001, start);
+      oscGain.gain.linearRampToValueAtTime(clack.gain, start + 0.004);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.036);
+
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.04);
+    }
+  });
+}

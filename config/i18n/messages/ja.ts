@@ -46,6 +46,8 @@ const ja: Messages = {
     crayonPaletteTitle: "クレヨンパレット",
     libraryLabel: "ライブラリ",
     libraryAriaLabel: (count) => `ステッカーライブラリを開く（全${count}種）`,
+    surpriseMeTooltip: "おまかせ",
+    surpriseMeAriaLabel: "おまかせ — ランダムなステッカーを開く",
   },
   palettes: {
     mix: "オリジナル配色",

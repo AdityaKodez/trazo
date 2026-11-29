@@ -46,6 +46,8 @@ const zhCN: Messages = {
     crayonPaletteTitle: "蜡笔色板",
     libraryLabel: "贴纸库",
     libraryAriaLabel: (count) => `打开贴纸库（共 ${count} 款）`,
+    surpriseMeTooltip: "随机看看",
+    surpriseMeAriaLabel: "随机看看 — 随机打开一款贴纸",
   },
   palettes: {
     mix: "原版多彩",

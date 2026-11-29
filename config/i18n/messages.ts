@@ -42,6 +42,8 @@ export interface Messages {
     crayonPaletteTitle: string;
     libraryLabel: string;
     libraryAriaLabel: (count: number) => string;
+    surpriseMeTooltip: string;
+    surpriseMeAriaLabel: string;
   };
   palettes: Record<PaletteId, string>;
   categories: Record<CategoryFilterId, string>;
@@ -236,6 +238,8 @@ export const en: Messages = {
     crayonPaletteTitle: "Crayon palette",
     libraryLabel: "Library",
     libraryAriaLabel: (count) => `Open sticker library (${count} stickers)`,
+    surpriseMeTooltip: "Surprise me",
+    surpriseMeAriaLabel: "Surprise me — open a random sticker",
   },
   palettes: {
     mix: "Original colors",

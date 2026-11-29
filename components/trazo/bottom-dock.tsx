@@ -12,6 +12,7 @@ import {
   CHROME_RECESSED_CHANNEL,
 } from "@/components/trazo/chrome-surfaces";
 import { LayoutGrid } from "@/components/trazo/icons";
+import { SurpriseDiceButton } from "@/components/trazo/surprise-dice-button";
 import { TrazoMark } from "@/components/trazo/trazo-logo";
 import {
   Popover,
@@ -212,11 +213,11 @@ function MobileColorPicker() {
           aria-label={messages.dock.colorButtonAriaLabel(activeLabel)}
           className={cn(
             CHROME_LIGHT_BUTTON,
-            "flex h-12 items-center gap-2 pl-3 pr-3 text-[13px] font-medium text-foreground data-[state=open]:translate-y-[0.5px] sm:h-[52px] sm:gap-2.5 sm:pl-3.5 sm:pr-3.5 sm:text-sm",
+            "flex h-12 items-center gap-1.5 pl-3 pr-2.5 text-[13px] font-medium text-foreground data-[state=open]:translate-y-[0.5px] sm:h-[52px] sm:gap-2.5 sm:pl-3.5 sm:pr-3.5 sm:text-sm",
           )}
         >
           <SwatchDot option={activeOption} className="size-6 sm:size-[26px]" />
-          <span className="inline-grid max-w-[6.25rem] items-center overflow-hidden text-left">
+          <span className="hidden max-w-[6.25rem] items-center overflow-hidden text-left sm:inline-grid">
             <AnimatePresence initial={false}>
               <m.span
                 key={`${locale}-${activeOption.id}`}
@@ -422,6 +423,10 @@ export const BottomDock = memo(function BottomDock() {
       </DockSlot>
 
       <DockSlot index={2}>
+        <SurpriseDiceButton onPreload={preloadTrazoOverlay} />
+      </DockSlot>
+
+      <DockSlot index={3}>
         <button
           type="button"
           onPointerDown={preloadTrazoOverlay}
