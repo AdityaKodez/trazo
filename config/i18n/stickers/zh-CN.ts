@@ -110,7 +110,7 @@ const zhCNStickerNames: Readonly<Record<string, string>> = {
   "little-green-alien": "三眼仔",
   "woody-wink": "胡迪",
 
-  // School (12)
+  // School (13)
   "yellow-pencil": "黄色铅笔",
   "blue-crayon": "蓝色蜡笔",
   "crayon-box": "蜡笔盒",
@@ -123,6 +123,7 @@ const zhCNStickerNames: Readonly<Record<string, string>> = {
   "wooden-ruler": "木尺",
   "craft-scissors": "手工剪刀",
   "pencil-sharpener": "卷笔刀",
+  "tiny-paperclip": "小回形针",
 
   // Food (7)
   pizza: "披萨",

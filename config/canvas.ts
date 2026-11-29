@@ -717,7 +717,7 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
 
   // ---------------------------------------------------------------------------
-  // NORTH-EAST QUADRANT: School & desk accessories (12 stickers)
+  // NORTH-EAST QUADRANT: School & desk accessories (13 stickers)
   // ---------------------------------------------------------------------------
   {
     id: "pencil-sharpener",
@@ -776,6 +776,13 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     y: -700,
     size: 108,
     rotate: -4,
+  },
+  {
+    id: "tiny-paperclip",
+    x: 825,
+    y: -620,
+    size: 82,
+    rotate: -7,
   },
   {
     id: "school-backpack",

@@ -143,6 +143,7 @@ import {
   woodenRulerDef,
   craftScissorsDef,
   pencilSharpenerDef,
+  tinyPaperclipDef,
 } from "./catalog/school";
 import {
   foodStickers,
@@ -252,6 +253,7 @@ export {
   woodenRulerDef,
   craftScissorsDef,
   pencilSharpenerDef,
+  tinyPaperclipDef,
   pizzaDef,
   burgerDef,
   frenchFriesDef,
@@ -367,6 +369,7 @@ export const trazoCatalog: readonly StickerDef[] = [
   woodenRulerDef,
   craftScissorsDef,
   pencilSharpenerDef,
+  tinyPaperclipDef,
   pizzaDef,
   burgerDef,
   frenchFriesDef,

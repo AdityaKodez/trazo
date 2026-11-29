@@ -132,6 +132,7 @@ import {
   woodenRulerDef,
   craftScissorsDef,
   pencilSharpenerDef,
+  tinyPaperclipDef,
 } from "./catalog/school";
 import {
   pizzaDef,
@@ -226,6 +227,7 @@ export const SchoolEraser = /*#__PURE__*/ createStickerComponent(schoolEraserDef
 export const WoodenRuler = /*#__PURE__*/ createStickerComponent(woodenRulerDef);
 export const CraftScissors = /*#__PURE__*/ createStickerComponent(craftScissorsDef);
 export const PencilSharpener = /*#__PURE__*/ createStickerComponent(pencilSharpenerDef);
+export const TinyPaperclip = /*#__PURE__*/ createStickerComponent(tinyPaperclipDef);
 export const Pizza = /*#__PURE__*/ createStickerComponent(pizzaDef);
 export const Burger = /*#__PURE__*/ createStickerComponent(burgerDef);
 export const FrenchFries = /*#__PURE__*/ createStickerComponent(frenchFriesDef);

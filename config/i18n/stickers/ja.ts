@@ -110,7 +110,7 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   "little-green-alien": "リトル・グリーン・メン",
   "woody-wink": "ウッディ",
 
-  // School (12)
+  // School (13)
   "yellow-pencil": "黄色いえんぴつ",
   "blue-crayon": "青いクレヨン",
   "crayon-box": "クレヨン箱",
@@ -123,6 +123,7 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   "wooden-ruler": "木の定規",
   "craft-scissors": "工作ばさみ",
   "pencil-sharpener": "鉛筆削り",
+  "tiny-paperclip": "小さなゼムクリップ",
 
   // Food (7)
   pizza: "ピザ",
