@@ -76,7 +76,8 @@ const svg = toSvgString(heart, { size: 48, color: "#1f1e1b", title: "Heart cat" 
   - `ocean` (16): `baby-squid`, `conch-shell`, `flapjack-octopus`, `seahorse`, `shrimp`, `starfish`, `sea-turtle`, `red-octopus`, `blue-minnow`, `red-crab`, `pearl-clam`, `pink-jellyfish`, `dolphin`, `scallop-shell`, `striped-fish`, `sea-bubble`
   - `arrows` (12): `curly-arrow`, `spiral`, `square-spiral`, `loop-ribbon`, `zigzag-scribble`, `loop-arrow-orange`, `vertical-zigzag`, `down-arrow`, `peach-coil`, `sky-coil`, `wavy-underline`, `paper-plane`
   - `symbols` (14): `diamond`, `anger-mark`, `triangle`, `circle-ring`, `asterisk`, `lightning-bolt`, `question-mark`, `exclamation-mark`, `diagonal-hatch`, `hashtag`, `trophy`, `rocket`, `speech-bubble`, `checkmark`
-  - `games` (6): `game-coin`, `game-coin-stack`, `game-mint-gem`, `game-xp-badge`, `game-reward-chest`, `game-coral-key`
+  - `games` (8): `game-coin`, `game-coin-stack`, `game-mint-gem`, `game-xp-badge`, `game-reward-chest`, `game-coral-key`, `chess-knight`, `ludo-die`
+  - `sports` (6): `badminton`, `cricket-bat`, `cricket-ball`, `football`, `cricket-stumps`, `table-tennis`
   - `music` (6): `headphones`, `cassette`, `vinyl-record`, `electric-guitar`, `microphone`, `music-notes`
   - `hearts` (14): `crown-rays`, `heart-burst`, `six-star`, `heart-chevron`, `solid-star`, `sparkle-four`, `sparkle-cross`, `bowtie-loop`, `triple-heart-swirl`, `double-hearts`, `star-outline`, `crosshair-burst`, `party-popper`, `crown`
   - `nature` (12): `flower-red`, `puffy-cloud`, `flower-yellow`, `ocean-waves`, `sun-burst`, `splash-drops`, `triple-zigzag`, `spiky-grass`, `scalloped-wave`, `earth`, `mushroom`, `sleepy-fox`

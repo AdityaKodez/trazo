@@ -61,13 +61,23 @@ const zhCNStickerNames: Readonly<Record<string, string>> = {
   "party-popper": "庆祝礼花",
   crown: "小皇冠",
 
-  // Games (6)
+  // Games (8)
   "game-coin": "金币",
   "game-coin-stack": "一叠金币",
   "game-mint-gem": "薄荷绿宝石",
   "game-xp-badge": "经验徽章",
   "game-reward-chest": "奖励宝箱",
   "game-coral-key": "珊瑚色钥匙",
+  "chess-knight": "国际象棋的骑士",
+  "ludo-die": "飞行棋骰子",
+
+  // Sports (6)
+  badminton: "羽毛球",
+  "cricket-bat": "板球球棒",
+  "cricket-ball": "板球用球",
+  football: "足球",
+  "cricket-stumps": "板球三柱门",
+  "table-tennis": "乒乓球",
 
   // Music (6)
   headphones: "头戴式耳机",

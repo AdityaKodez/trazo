@@ -100,7 +100,18 @@ import {
   xpBadgeDef,
   rewardChestDef,
   coralKeyDef,
+  chessKnightDef,
+  ludoDieDef,
 } from "./catalog/games";
+import {
+  sportsStickers,
+  badmintonDef,
+  cricketBatDef,
+  cricketBallDef,
+  footballDef,
+  cricketStumpsDef,
+  tableTennisDef,
+} from "./catalog/sports";
 import {
   musicStickers,
   headphonesDef,
@@ -164,6 +175,7 @@ export {
   symbolsStickers,
   gamesStickers,
   musicStickers,
+  sportsStickers,
   catsStickers,
   charactersStickers,
   schoolStickers,
@@ -283,6 +295,14 @@ export {
   electricGuitarDef,
   microphoneDef,
   musicNotesDef,
+  chessKnightDef,
+  ludoDieDef,
+  badmintonDef,
+  cricketBatDef,
+  cricketBallDef,
+  footballDef,
+  cricketStumpsDef,
+  tableTennisDef,
 };
 
 export const trazoCatalog: readonly StickerDef[] = [
@@ -394,6 +414,9 @@ export const trazoCatalog: readonly StickerDef[] = [
   rewardChestDef,
   coralKeyDef,
   ...musicStickers,
+  chessKnightDef,
+  ludoDieDef,
+  ...sportsStickers,
 ];
 
 const stickerById = new Map<string, StickerDef>(

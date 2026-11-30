@@ -61,13 +61,23 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   "party-popper": "クラッカー",
   crown: "王冠",
 
-  // Games (6)
+  // Games (8)
   "game-coin": "コイン",
   "game-coin-stack": "コインの山",
   "game-mint-gem": "ミント色の宝石",
   "game-xp-badge": "経験値バッジ",
   "game-reward-chest": "宝箱",
   "game-coral-key": "コーラル色の鍵",
+  "chess-knight": "チェスのナイト",
+  "ludo-die": "ルドーのサイコロ",
+
+  // Sports (6)
+  badminton: "バドミントン",
+  "cricket-bat": "クリケットのバット",
+  "cricket-ball": "クリケットのボール",
+  football: "サッカーボール",
+  "cricket-stumps": "クリケットのスタンプ",
+  "table-tennis": "卓球",
 
   // Music (6)
   headphones: "ヘッドホン",

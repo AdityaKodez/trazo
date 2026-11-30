@@ -93,7 +93,17 @@ import {
   xpBadgeDef,
   rewardChestDef,
   coralKeyDef,
+  chessKnightDef,
+  ludoDieDef,
 } from "./catalog/games";
+import {
+  badmintonDef,
+  cricketBatDef,
+  cricketBallDef,
+  footballDef,
+  cricketStumpsDef,
+  tableTennisDef,
+} from "./catalog/sports";
 import {
   headphonesDef,
   cassetteDef,
@@ -258,3 +268,12 @@ export const VinylRecord = /*#__PURE__*/ createStickerComponent(vinylRecordDef);
 export const ElectricGuitar = /*#__PURE__*/ createStickerComponent(electricGuitarDef);
 export const Microphone = /*#__PURE__*/ createStickerComponent(microphoneDef);
 export const MusicNotes = /*#__PURE__*/ createStickerComponent(musicNotesDef);
+
+export const ChessKnight = /*#__PURE__*/ createStickerComponent(chessKnightDef);
+export const LudoDie = /*#__PURE__*/ createStickerComponent(ludoDieDef);
+export const Badminton = /*#__PURE__*/ createStickerComponent(badmintonDef);
+export const CricketBat = /*#__PURE__*/ createStickerComponent(cricketBatDef);
+export const CricketBall = /*#__PURE__*/ createStickerComponent(cricketBallDef);
+export const Football = /*#__PURE__*/ createStickerComponent(footballDef);
+export const CricketStumps = /*#__PURE__*/ createStickerComponent(cricketStumpsDef);
+export const TableTennis = /*#__PURE__*/ createStickerComponent(tableTennisDef);

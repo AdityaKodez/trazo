@@ -9,6 +9,7 @@ export type StickerCategory =
   | "school"
   | "food"
   | "games"
+  | "sports"
   | "music";
 
 export interface StickerLayer {

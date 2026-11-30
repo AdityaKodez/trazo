@@ -88,6 +88,12 @@ const zoneAnchors: readonly ZoneAnchor[] = [
     x: 0,
     y: -950,
   },
+  {
+    id: "sports",
+    label: "Sports",
+    x: 875,
+    y: 905,
+  },
 ] as const;
 
 export const canvasZones: readonly ZoneAnchor[] = zoneAnchors.map((zone) => ({
@@ -868,7 +874,7 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     rotate: 6,
   },
   // ---------------------------------------------------------------------------
-  // FAR SOUTH QUADRANT: Games (6 stickers)
+  // FAR SOUTH QUADRANT: Games (8 stickers)
   // ---------------------------------------------------------------------------
   {
     id: "game-coin",
@@ -912,6 +918,20 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     size: 84,
     rotate: -4,
   },
+  {
+    id: "chess-knight",
+    x: -85,
+    y: 980,
+    size: 94,
+    rotate: -6,
+  },
+  {
+    id: "ludo-die",
+    x: 100,
+    y: 988,
+    size: 96,
+    rotate: 4,
+  },
   // FAR NORTH QUADRANT: Music (6 stickers)
   {
     id: "headphones",
@@ -954,6 +974,49 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     y: -1033,
     size: 82,
     rotate: -8,
+  },
+  // SOUTHEAST: Sports (6 stickers)
+  {
+    id: "badminton",
+    x: 708,
+    y: 975,
+    size: 96,
+    rotate: -6,
+  },
+  {
+    id: "football",
+    x: 870,
+    y: 972,
+    size: 90,
+    rotate: 5,
+  },
+  {
+    id: "table-tennis",
+    x: 1040,
+    y: 985,
+    size: 91,
+    rotate: 5,
+  },
+  {
+    id: "cricket-bat",
+    x: 750,
+    y: 1112,
+    size: 102,
+    rotate: -3,
+  },
+  {
+    id: "cricket-ball",
+    x: 874,
+    y: 1140,
+    size: 77,
+    rotate: -6,
+  },
+  {
+    id: "cricket-stumps",
+    x: 1004,
+    y: 1126,
+    size: 98,
+    rotate: 4,
   },
 ] as const;
 
