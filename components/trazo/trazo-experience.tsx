@@ -17,7 +17,7 @@ import { findStickerMeta, trazoCatalogMeta } from "trazo/meta";
 import { CANVAS_WORLD, findCanvasPlacement } from "@/config/canvas";
 import { type PaletteId } from "@/config/palette";
 import { playLocateShakeSound, playStickerResetSound } from "@/lib/sound";
-import { addSavedStickers, readSharedCollection } from "@/lib/use-saved-stickers";
+import { addSavedStickers, BOOKMARKS_PATH, readSharedCollection } from "@/lib/use-saved-stickers";
 import {
   loadStickerById,
   useStickerDef,
@@ -140,8 +140,8 @@ function commitStickerOffsets(next: StickerOffsetMap): void {
   }
 }
 
-export type OverlayView = "grid" | "detail" | "skill";
-export type CategoryFilter = "all" | "saved" | StickerCategory;
+export type OverlayView = "grid" | "detail" | "skill" | "bookmarks";
+export type CategoryFilter = "all" | StickerCategory;
 
 export const AGENT_SKILL_PATH = "/library/skill";
 
@@ -152,6 +152,19 @@ interface OverlayState {
 }
 
 const DEFAULT_STICKER_ID = "seahorse";
+
+function getBookmarkDetailOrigin() {
+  return window.history.state?.trazoFromBookmarks === true;
+}
+
+function subscribeToOverlayHistory(listener: () => void) {
+  window.addEventListener("popstate", listener);
+  window.addEventListener("trazo:routechange", listener);
+  return () => {
+    window.removeEventListener("popstate", listener);
+    window.removeEventListener("trazo:routechange", listener);
+  };
+}
 
 function parseOverlayRoute(pathname: string): OverlayState {
   const closed: OverlayState = { open: false, view: "grid", stickerId: DEFAULT_STICKER_ID };
@@ -165,6 +178,9 @@ function parseOverlayRoute(pathname: string): OverlayState {
   }
 
   if (segments.length === 2) {
+    if (pathname === BOOKMARKS_PATH) {
+      return { open: true, view: "bookmarks", stickerId: DEFAULT_STICKER_ID };
+    }
     if (segments[1] === "skill") {
       return { open: true, view: "skill", stickerId: DEFAULT_STICKER_ID };
     }
@@ -201,9 +217,11 @@ export interface TrazoActionsValue {
   setOverlayOpen: (open: boolean) => void;
   setActiveCategory: (category: CategoryFilter) => void;
   setSearchQuery: (query: string) => void;
+  setBookmarkSearchQuery: (query: string) => void;
   setSelectedSize: (size: number) => void;
   setSelectedRotation: (rotation: number) => void;
   openLibraryGrid: () => void;
+  openBookmarks: () => void;
   openStickerDetail: (id: string) => void;
   openAgentSkill: () => void;
   backToGrid: () => void;
@@ -225,10 +243,12 @@ export interface TrazoCanvasStateValue {
 export interface TrazoOverlayStateValue {
   overlayOpen: boolean;
   overlayView: OverlayView;
+  detailFromBookmarks: boolean;
   selectedStickerMeta: StickerMeta;
   selectedSticker: StickerDef | undefined;
   activeCategory: CategoryFilter;
   searchQuery: string;
+  bookmarkSearchQuery: string;
   selectedSize: number;
   selectedRotation: number;
 }
@@ -249,6 +269,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   const overlayRef = useRef(overlay);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [bookmarkSearchQuery, setBookmarkSearchQuery] = useState("");
   const [selectedSize, setSelectedSize] = useState<number>(48);
   const [selectedRotation, setSelectedRotation] = useState<number>(0);
   const [locatedSticker, setLocatedSticker] = useState<LocateTarget | null>(null);
@@ -276,6 +297,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
 
   const overlayOpen = overlay.open;
   const overlayView = overlay.view;
+  const detailFromBookmarks = useSyncExternalStore(subscribeToOverlayHistory, getBookmarkDetailOrigin, () => false);
 
   const selectedStickerMeta = useMemo(
     () => findStickerMeta(overlay.stickerId) ?? trazoCatalogMeta[0],
@@ -283,13 +305,19 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   );
   const selectedSticker = useStickerDef(selectedStickerMeta.id);
 
-  const applyOverlay = useCallback((next: OverlayState, path: string) => {
+  const applyOverlay = useCallback((
+    next: OverlayState,
+    path: string,
+    { replace = false, fromBookmarks = false }: { replace?: boolean; fromBookmarks?: boolean } = {},
+  ) => {
     overlayRef.current = next;
     setOverlay(next);
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, "", path);
-      window.dispatchEvent(new Event("trazo:routechange"));
-    }
+    if (replace) {
+      window.history.replaceState(null, "", path + window.location.search);
+    } else if (window.location.pathname !== path) {
+      window.history.pushState(fromBookmarks ? { trazoFromBookmarks: true } : null, "", path);
+    } else return;
+    window.dispatchEvent(new Event("trazo:routechange"));
   }, []);
 
   useEffect(() => {
@@ -307,15 +335,15 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function importCollection() {
-      if (window.location.pathname !== "/library") return;
+      const pathname = window.location.pathname;
+      if (pathname !== "/library" && pathname !== BOOKMARKS_PATH) return;
       const collection = readSharedCollection(window.location.hash);
       if (!collection || collection.ids.length === 0) return;
       addSavedStickers(collection.ids);
-      setActiveCategory("saved");
-      setSearchQuery("");
+      setBookmarkSearchQuery("");
       if (collection.paletteId) setPaletteId(collection.paletteId);
       // Consume the import so refresh/back cannot restore a bookmark the user removes.
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, BOOKMARKS_PATH, { replace: true });
     }
     importCollection();
     window.addEventListener("hashchange", importCollection);
@@ -324,7 +352,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("hashchange", importCollection);
       window.removeEventListener("popstate", importCollection);
     };
-  }, []);
+  }, [applyOverlay]);
 
   const closeOverlay = useCallback(() => {
     applyOverlay({ ...overlayRef.current, open: false }, "/");
@@ -332,6 +360,10 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
 
   const openLibraryGrid = useCallback(() => {
     applyOverlay({ ...overlayRef.current, open: true, view: "grid" }, "/library");
+  }, [applyOverlay]);
+
+  const openBookmarks = useCallback(() => {
+    applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, BOOKMARKS_PATH);
   }, [applyOverlay]);
 
   const setOverlayOpen = useCallback(
@@ -348,9 +380,14 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   const openStickerDetail = useCallback(
     (id: string) => {
       void loadStickerById(id);
+      const current = overlayRef.current;
+      const fromBookmarks = current.open && (
+        current.view === "bookmarks" || (current.view === "detail" && getBookmarkDetailOrigin())
+      );
       applyOverlay(
         { open: true, view: "detail", stickerId: id },
         `/library/${encodeURIComponent(id)}`,
+        { fromBookmarks },
       );
     },
     [applyOverlay],
@@ -448,9 +485,11 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       setOverlayOpen,
       setActiveCategory,
       setSearchQuery,
+      setBookmarkSearchQuery,
       setSelectedSize,
       setSelectedRotation,
       openLibraryGrid,
+      openBookmarks,
       openStickerDetail,
       openAgentSkill,
       backToGrid,
@@ -462,6 +501,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
     [
       setOverlayOpen,
       openLibraryGrid,
+      openBookmarks,
       openStickerDetail,
       openAgentSkill,
       backToGrid,
@@ -495,20 +535,24 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
     () => ({
       overlayOpen,
       overlayView,
+      detailFromBookmarks,
       selectedStickerMeta,
       selectedSticker,
       activeCategory,
       searchQuery,
+      bookmarkSearchQuery,
       selectedSize,
       selectedRotation,
     }),
     [
       overlayOpen,
       overlayView,
+      detailFromBookmarks,
       selectedStickerMeta,
       selectedSticker,
       activeCategory,
       searchQuery,
+      bookmarkSearchQuery,
       selectedSize,
       selectedRotation,
     ],

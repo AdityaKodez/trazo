@@ -165,10 +165,9 @@ const SAVED_BOOKMARK_ICON_SRC = "/ui-icons/saved-bookmark.svg";
 
 const CATEGORY_TABS: readonly {
   id: CategoryFilter;
-  iconId: string | null;
+  iconId: string;
 }[] = [
   { id: "all", iconId: "solid-star" },
-  { id: "saved", iconId: null },
   { id: "sports", iconId: "football" },
   { id: "music", iconId: "music-notes" },
   { id: "games", iconId: "game-coin" },
@@ -183,7 +182,7 @@ const CATEGORY_TABS: readonly {
   { id: "food", iconId: "pizza" },
 ] as const;
 
-const CATEGORY_COUNTS: Readonly<Record<Exclude<CategoryFilter, "saved">, number>> = {
+const CATEGORY_COUNTS: Readonly<Record<CategoryFilter, number>> = {
   all: STICKER_COUNT,
   ...STICKER_CATEGORY_COUNTS,
 };
@@ -261,8 +260,8 @@ const SKILL_EXAMPLES = [
 
 type SlotComponent = ComponentType<{ className?: string; children: ReactNode }> | "h2" | "p";
 
-function optionId(id: string) {
-  return `trazo-sticker-${id}`;
+function optionId(listboxId: string, id: string) {
+  return `${listboxId}-${id}`;
 }
 
 function stickerColor(paletteId: PaletteId) {
@@ -459,6 +458,7 @@ function LibraryTileBookmarkButton({
 }
 
 interface LibraryTileProps {
+  listboxId: string;
   item: StickerMeta;
   def: StickerDef | undefined;
   isActive: boolean;
@@ -472,6 +472,7 @@ interface LibraryTileProps {
 }
 
 const LibraryTile = memo(function LibraryTile({
+  listboxId,
   item,
   def,
   isActive,
@@ -485,7 +486,7 @@ const LibraryTile = memo(function LibraryTile({
 }: LibraryTileProps) {
   return (
     <div
-      id={optionId(item.id)}
+      id={optionId(listboxId, item.id)}
       data-sticker-id={item.id}
       role="option"
       aria-selected={isActive}
@@ -497,7 +498,7 @@ const LibraryTile = memo(function LibraryTile({
     >
       {isActive ? (
         <LibrarySelectionHighlight
-          layoutId="library-active-tile"
+          layoutId={`${listboxId}-active-tile`}
           animate={animateHighlight}
           className="absolute inset-0 rounded-2xl bg-muted/80 ring-1 ring-inset ring-foreground/[0.06]"
         />
@@ -573,7 +574,7 @@ function PackDownloadButton({
   const isZipping = status === "zipping";
   const isDisabled = count === 0 || isZipping;
   const hasSearch = searchQuery.trim().length > 0;
-  const activeTabLabel = activeCategory === "saved" ? messages.library.bookmarks.tabLabel : messages.categories[activeCategory];
+  const activeTabLabel = messages.categories[activeCategory];
   const scopeSlug = savedCollection ? "saved" : hasSearch ? "selection" : activeCategory;
   const scopeLabel = savedCollection ? messages.library.bookmarks.count(count) : hasSearch
     ? t.matchesScope(count)
@@ -828,6 +829,7 @@ function LibraryPalette({
   Title,
   Description,
   isMobile,
+  bookmarks,
   stars,
   position,
   onPositionChange,
@@ -835,18 +837,22 @@ function LibraryPalette({
   Title: SlotComponent;
   Description: SlotComponent;
   isMobile: boolean;
+  bookmarks: boolean;
   stars: number | null;
   position: LibraryPosition;
   onPositionChange: (position: LibraryPosition) => void;
 }) {
   const { paletteId } = useTrazoCanvasState();
-  const { activeCategory, searchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
-  const gridActive = overlayOpen && overlayView === "grid";
+  const { activeCategory, searchQuery: librarySearchQuery, bookmarkSearchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
+  const gridActive = overlayOpen && overlayView === (bookmarks ? "bookmarks" : "grid");
   const {
     setActiveCategory,
-    setSearchQuery,
+    setSearchQuery: setLibrarySearchQuery,
+    setBookmarkSearchQuery,
+    openBookmarks,
     openStickerDetail,
     openAgentSkill,
+    backToGrid,
     locateOnCanvas,
     setOverlayOpen,
   } = useTrazoActions();
@@ -858,6 +864,9 @@ function LibraryPalette({
   const { ids: savedIds, storageUnavailable } = useSavedStickers();
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
   const savedStickers = useMemo(() => trazoCatalogMeta.filter((item) => savedSet.has(item.id)), [savedSet]);
+  const searchQuery = bookmarks ? bookmarkSearchQuery : librarySearchQuery;
+  const setSearchQuery = bookmarks ? setBookmarkSearchQuery : setLibrarySearchQuery;
+  const listboxId = bookmarks ? "trazo-bookmarks-listbox" : LISTBOX_ID;
   const shareCopy = useCopy();
   const tileColor = stickerColor(paletteId);
   const modKey = useModKey();
@@ -972,8 +981,8 @@ function LibraryPalette({
 
   const { filteredStickers, canBroadenSearch } = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matches = trazoCatalogMeta.filter((item) => {
-      if (activeCategory === "saved" ? !savedSet.has(item.id) : activeCategory !== "all" && item.category !== activeCategory) {
+    const matches = (bookmarks ? savedStickers : trazoCatalogMeta).filter((item) => {
+      if (!bookmarks && activeCategory !== "all" && item.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
@@ -982,18 +991,18 @@ function LibraryPalette({
     return {
       filteredStickers: matches,
       canBroadenSearch:
-        activeCategory !== "all" &&
+        (bookmarks || activeCategory !== "all") &&
         q.length > 0 &&
         matches.length === 0 &&
         trazoCatalogMeta.some((item) => matchesStickerSearch(item, q)),
     };
-  }, [activeCategory, searchQuery, savedSet]);
+  }, [activeCategory, bookmarks, searchQuery, savedStickers]);
   const hasResults = filteredStickers.length > 0;
-  const emptySaved = activeCategory === "saved" && savedIds.length === 0;
+  const emptySaved = bookmarks && savedIds.length === 0;
   const isKeyboardMash =
     !hasResults && !canBroadenSearch && isStickerSearchKeyboardMash(searchQuery);
   const emptyTitle = emptySaved ? t.bookmarks.emptyTitle : canBroadenSearch
-    ? t.emptyCategoryTitle(activeCategory === "saved" ? t.bookmarks.tabLabel : messages.categories[activeCategory])
+    ? t.emptyCategoryTitle(bookmarks ? t.bookmarks.title : messages.categories[activeCategory])
     : isKeyboardMash
       ? t.emptyKeyboardMashTitle
       : t.emptyTitle;
@@ -1063,7 +1072,7 @@ function LibraryPalette({
     );
     const nextId = renderedStickers[next].id;
     setHoveredId(nextId);
-    document.getElementById(optionId(nextId))?.scrollIntoView({ block: "nearest" });
+    document.getElementById(optionId(listboxId, nextId))?.scrollIntoView({ block: "nearest" });
   }
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -1098,38 +1107,42 @@ function LibraryPalette({
 
   function searchAcrossCategories() {
     setActiveCategory("all");
+    if (bookmarks) {
+      setLibrarySearchQuery(searchQuery);
+      backToGrid();
+      return;
+    }
     setHoveredId(null);
     tabsRef.current?.scrollTo({ left: 0 });
     inputRef.current?.focus();
   }
 
-  function showSaved() {
-    setActiveCategory("saved");
-    setSearchQuery("");
-    setHoveredId(null);
-    gridRef.current?.scrollTo({ top: 0 });
-    tabsRef.current?.scrollTo({ left: 0 });
+  function showBookmarks() {
+    setBookmarkSearchQuery("");
+    if (bookmarks) {
+      setHoveredId(null);
+      gridRef.current?.scrollTo({ top: 0 });
+    }
+    openBookmarks();
   }
 
-  return (
-    <div className={cn("flex min-h-0 flex-1 flex-col", isMobile && "h-full")}>
-      <Title className="sr-only">{t.srTitle}</Title>
-      <Description className="sr-only">
-        {t.srDescription(STICKER_COUNT, modKey)}
-      </Description>
-
-      {/* Search row in outer tray */}
-      <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-0.5 sm:px-3.5">
+  const searchRow = (
+    <div
+      className={cn(
+        "flex shrink-0 items-center gap-2.5 px-3 sm:px-3.5",
+        bookmarks ? "border-b border-foreground/[0.07]" : "pb-1.5 pt-0.5",
+      )}
+    >
         <Search className="size-[18px] shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
           type="text"
           role="combobox"
           aria-expanded={hasResults}
-          aria-controls={hasResults ? LISTBOX_ID : undefined}
-          aria-activedescendant={activeId ? optionId(activeId) : undefined}
+          aria-controls={hasResults ? listboxId : undefined}
+          aria-activedescendant={activeId ? optionId(listboxId, activeId) : undefined}
           aria-autocomplete="list"
-          aria-label={t.searchAriaLabel}
+          aria-label={bookmarks ? t.bookmarks.search : t.searchAriaLabel}
           autoComplete="off"
           spellCheck={false}
           value={searchQuery}
@@ -1138,7 +1151,7 @@ function LibraryPalette({
             setHoveredId(null);
           }}
           onKeyDown={handleInputKeyDown}
-          placeholder={t.searchPlaceholder}
+          placeholder={bookmarks ? `${t.bookmarks.search}…` : t.searchPlaceholder}
           className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80 sm:h-11 sm:text-[15px]"
         />
         <AnimatePresence initial={false}>
@@ -1160,20 +1173,42 @@ function LibraryPalette({
             </m.button>
           ) : null}
         </AnimatePresence>
-        <button
+        {!bookmarks ? <button
           type="button"
           onClick={() => setOverlayOpen(false)}
           aria-label={t.closeLibraryAriaLabel}
           className="group hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:block"
         >
           <Kbd className="micro-transition group-hover:text-foreground">esc</Kbd>
-        </button>
-      </div>
+        </button> : null}
+    </div>
+  );
+
+  return (
+    <div className={cn("flex min-h-0 flex-1 flex-col", isMobile && "h-full")}>
+      {bookmarks ? (
+        <div className="flex shrink-0 items-center gap-1 px-1.5 pb-1.5 pt-0.5 sm:px-2">
+          <IconAction label={messages.detail.backToLibrary} onClick={backToGrid}>
+            <ArrowLeft className="size-4" />
+          </IconAction>
+          <Title className="min-w-0 flex-1 truncate px-1 text-center text-base font-semibold tracking-tight text-foreground">
+            {t.bookmarks.title}
+          </Title>
+          <IconAction label={messages.detail.close} onClick={() => setOverlayOpen(false)}>
+            <X className="size-3.5" />
+          </IconAction>
+        </div>
+      ) : <Title className="sr-only">{t.srTitle}</Title>}
+      <Description className="sr-only">
+        {emptySaved ? t.bookmarks.emptyDescription : t.srDescription(bookmarks ? savedIds.length : STICKER_COUNT, modKey)}
+      </Description>
+      {bookmarks ? null : searchRow}
 
       {/* Inset white card for categories + sticker grid */}
       <div data-library-container="" className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.07]">
+        {bookmarks && !emptySaved ? searchRow : null}
         {/* Category chips */}
-        <div
+        {!bookmarks ? <div
           ref={tabsRef}
           aria-label={t.categoriesAriaLabel}
           role="group"
@@ -1200,7 +1235,7 @@ function LibraryPalette({
                   data-category={tab.id}
                   aria-pressed={isActive}
                   onClick={(event) => {
-                    if (tab.id !== "all" && tab.id !== "saved") void loadCategories([tab.id]).catch(console.error);
+                    if (tab.id !== "all") void loadCategories([tab.id]).catch(console.error);
                     setActiveCategory(tab.id);
                     setHoveredId(null);
                     gridRef.current?.scrollTo({ top: 0 });
@@ -1224,7 +1259,7 @@ function LibraryPalette({
                   ) : null}
                   <span className="relative flex size-[18px] shrink-0 items-center justify-center">
                     <Image
-                      src={tab.iconId ? `/library/${tab.iconId}/sticker.svg` : SAVED_BOOKMARK_ICON_SRC}
+                      src={`/library/${tab.iconId}/sticker.svg`}
                       alt=""
                       width={18}
                       height={18}
@@ -1240,20 +1275,20 @@ function LibraryPalette({
                       )}
                     />
                   </span>
-                  <span className="relative">{tab.id === "saved" ? t.bookmarks.tabLabel : messages.categories[tab.id]}</span>
+                  <span className="relative">{messages.categories[tab.id]}</span>
                   <span
                     className={cn(
                       "relative font-mono text-[10px] leading-none",
                       isActive ? "text-background/70" : "text-muted-foreground/70",
                     )}
                   >
-                    {tab.id === "saved" ? savedIds.length : CATEGORY_COUNTS[tab.id]}
+                    {CATEGORY_COUNTS[tab.id]}
                   </span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </div> : null}
 
         <p role="status" className="sr-only">{hasResults ? "" : emptyAnnouncement}</p>
 
@@ -1298,7 +1333,11 @@ function LibraryPalette({
             {emptySaved ? (
               <button
                 type="button"
-                onClick={() => { setSearchQuery(""); searchAcrossCategories(); }}
+                onClick={() => {
+                  setLibrarySearchQuery("");
+                  setActiveCategory("all");
+                  backToGrid();
+                }}
                 className="mt-1 min-h-11 rounded-sm px-1 text-sm font-semibold text-foreground underline decoration-foreground/35 underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {t.bookmarks.browse}
@@ -1309,7 +1348,12 @@ function LibraryPalette({
                   type="button"
                   onClick={() => {
                     setSearchQuery("");
-                    searchAcrossCategories();
+                    if (bookmarks) {
+                      setHoveredId(null);
+                      inputRef.current?.focus();
+                    } else {
+                      searchAcrossCategories();
+                    }
                   }}
                   className="min-h-8 rounded-sm px-0.5 font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -1329,12 +1373,13 @@ function LibraryPalette({
         ) : (
           <div
             ref={gridRef}
-            id={LISTBOX_ID}
+            id={listboxId}
             role="listbox"
             aria-label={t.stickersListboxAriaLabel}
             className={cn(
               "palette-scroll grid grid-cols-3 content-start gap-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 [overflow-anchor:none] min-[420px]:grid-cols-4 sm:grid-cols-5 sm:gap-1 sm:px-3.5 sm:pb-3",
               isMobile ? "min-h-0 flex-1" : "min-h-0 max-h-[min(50dvh,400px)] flex-1",
+              bookmarks && "pt-2.5 sm:grid-cols-4",
               savedIds.length > 0 && "pb-20 sm:pb-20",
             )}
           >
@@ -1345,6 +1390,7 @@ function LibraryPalette({
               return (
                 <LibraryTile
                   key={item.id}
+                  listboxId={listboxId}
                   item={item}
                   def={renderPreview ? getLoadedSticker(item.id) : undefined}
                   isActive={isActive}
@@ -1362,7 +1408,7 @@ function LibraryPalette({
         )}
           {savedIds.length > 0 ? (
             <SavedCollectionToolbar label={t.bookmarks.showControls(savedIds.length)} isMobile={isMobile}>
-              <button type="button" onClick={showSaved} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+              <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                 <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
               </button>
               <Tooltip>
@@ -1380,7 +1426,7 @@ function LibraryPalette({
               </Tooltip>
               <PackDownloadButton
                 stickers={savedStickers}
-                activeCategory="saved"
+                activeCategory="all"
                 searchQuery=""
                 paletteId={paletteId}
                 isMobile={isMobile}
@@ -1392,7 +1438,7 @@ function LibraryPalette({
       </div>
 
       {/* Footer in outer tray: keyboard hints, agent skill, pack zip download */}
-      <div
+      {!bookmarks ? <div
         className={cn(
           "flex shrink-0 items-center justify-between gap-3 text-muted-foreground",
           isMobile ? "px-1 pt-1.5 text-xs" : "px-3 pb-1 pt-2 text-[11px]",
@@ -1446,7 +1492,7 @@ function LibraryPalette({
             onDownloaded={(fmt) => revealStarPrompt(fmt === "svg" ? "pack-svg" : "pack-png")}
           />
         </div>
-      </div>
+      </div> : null}
 
       {storageUnavailable || shareCopy.status === "error" ? (
         <p role="status" className="px-3 pt-1 text-xs text-destructive">{shareCopy.status === "error" ? t.bookmarks.copyFailed : t.bookmarks.storageUnavailable}</p>
@@ -1724,12 +1770,15 @@ function StickerDetailView({
 }) {
   const { paletteId: canvasPaletteId } = useTrazoCanvasState();
   const {
+    detailFromBookmarks,
     selectedStickerMeta,
     selectedSticker,
-    searchQuery,
+    searchQuery: librarySearchQuery,
+    bookmarkSearchQuery,
     selectedSize,
     selectedRotation,
   } = useTrazoOverlayState();
+  const searchQuery = detailFromBookmarks ? bookmarkSearchQuery : librarySearchQuery;
   const [paletteOverrides, setPaletteOverrides] = useState<
     Partial<Record<string, PaletteId>>
   >({});
@@ -1738,6 +1787,7 @@ function StickerDetailView({
     setSelectedSize,
     setSelectedRotation,
     openStickerDetail,
+    openBookmarks,
     backToGrid,
     locateOnCanvas,
     setOverlayOpen,
@@ -1908,7 +1958,10 @@ function StickerDetailView({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Header in outer tray: back, name, save, locate, close */}
       <div className="flex shrink-0 items-center gap-1 px-1.5 pb-1.5 pt-0.5 sm:px-2">
-        <IconAction label={t.backToLibrary} onClick={backToGrid}>
+        <IconAction
+          label={detailFromBookmarks ? messages.library.bookmarks.back : t.backToLibrary}
+          onClick={detailFromBookmarks ? openBookmarks : backToGrid}
+        >
           <ArrowLeft className="size-4" />
         </IconAction>
         <div className="min-w-0 flex-1 px-1">
@@ -2565,11 +2618,12 @@ function OverlayPanel({
         !active && "pointer-events-none absolute inset-0",
       )}
     >
-      {view === "grid" ? (
+      {view === "grid" || view === "bookmarks" ? (
         <LibraryPalette
           Title={PanelTitle}
           Description={PanelDescription}
           isMobile={isMobile}
+          bookmarks={view === "bookmarks"}
           stars={stars}
           position={position}
           onPositionChange={onPositionChange}
@@ -2598,6 +2652,8 @@ function OverlayBody({
   const reduceMotion = useReducedMotion();
   const bodyRef = useOverlayResize(overlayView, overlayOpen, reduceMotion);
   const [position, setPosition] = useState<LibraryPosition>({ top: 0, left: 0, selectedId: null });
+  const [bookmarksPosition, setBookmarksPosition] = useState<LibraryPosition>({ top: 0, left: 0, selectedId: null });
+  const bookmarks = overlayView === "bookmarks";
   const previousView = useRef(overlayView);
 
   useLayoutEffect(() => {
@@ -2624,8 +2680,8 @@ function OverlayBody({
           Description={Description}
           isMobile={isMobile}
           stars={stars}
-          position={position}
-          onPositionChange={setPosition}
+          position={bookmarks ? bookmarksPosition : position}
+          onPositionChange={bookmarks ? setBookmarksPosition : setPosition}
         />
       </AnimatePresence>
     </div>
@@ -2707,6 +2763,8 @@ export const TrazoOverlay = memo(function TrazoOverlay({
         }}
         className={cn(
           overlayDialogClass,
+          "transition-[translate,--scrollbar-alpha] motion-reduce:transition-[--scrollbar-alpha]",
+          overlayView === "bookmarks" && "translate-y-[calc(38dvh_-_50%)]",
           overlayView === "grid"
             ? "w-[min(640px,calc(100%-2rem))]"
             : "w-[min(480px,calc(100%-2rem))]",

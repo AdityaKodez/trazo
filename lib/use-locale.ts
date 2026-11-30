@@ -344,6 +344,9 @@ function resolveDocumentTitle(pathname: string, locale: Locale): string {
       if (segments[1] === "skill") {
         return messages.titles.skill;
       }
+      if (segments[1] === "bookmarks") {
+        return messages.titles.bookmarks;
+      }
 
       let rawId = segments[1];
       try {

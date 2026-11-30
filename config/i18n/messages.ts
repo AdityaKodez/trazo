@@ -11,6 +11,7 @@ export interface Messages {
     home: string;
     library: string;
     skill: string;
+    bookmarks: string;
     stickerDetail: (name: string) => string;
     notFound: string;
   };
@@ -80,7 +81,9 @@ export interface Messages {
     locateStickerAriaLabel: (name: string) => string;
     locateOnCanvasTooltip: string;
     bookmarks: {
-      tabLabel: string;
+      title: string;
+      back: string;
+      search: string;
       save: (name: string) => string;
       remove: (name: string) => string;
       count: (count: number) => string;
@@ -213,6 +216,7 @@ export const en: Messages = {
     home: "Trazo · Hand-drawn crayon SVG stickers for React, Vue, Svelte & web",
     library: `${STICKER_COUNT} Free Hand-Drawn Crayon SVG Stickers | Trazo`,
     skill: "Trazo illustration style agent skill | Trazo",
+    bookmarks: "Bookmarks | Trazo",
     stickerDetail: (name) => `${name} — Free Crayon SVG Sticker | Trazo`,
     notFound: "404 · Trazo",
   },
@@ -338,7 +342,9 @@ export const en: Messages = {
     locateStickerAriaLabel: (name) => `Locate ${name} on canvas`,
     locateOnCanvasTooltip: "Locate on canvas",
     bookmarks: {
-      tabLabel: "Saved",
+      title: "Bookmarks",
+      back: "Back to bookmarks",
+      search: "Search bookmarks",
       save: (name) => `Save ${name}`,
       remove: (name) => `Remove ${name} from saved`,
       count: (count) => `${count} saved`,

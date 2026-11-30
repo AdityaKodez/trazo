@@ -7,6 +7,7 @@ const zhCN: Messages = {
     home: "Trazo · 专为 Web 打造的手绘蜡笔 SVG 贴纸（React / Vue / Svelte）",
     library: `${STICKER_COUNT} 款免费手绘蜡笔 SVG 贴纸库 | Trazo`,
     skill: "Trazo 插画风格 Agent Skill | Trazo",
+    bookmarks: "收藏 | Trazo",
     stickerDetail: (name) => `${name} — 免费手绘蜡笔 SVG 贴纸 | Trazo`,
     notFound: "404 · 页面未找到 | Trazo",
   },
@@ -131,7 +132,9 @@ const zhCN: Messages = {
     locateStickerAriaLabel: (name) => `在画布中定位「${name}」`,
     locateOnCanvasTooltip: "在画布中定位",
     bookmarks: {
-      tabLabel: "已收藏",
+      title: "收藏",
+      back: "返回收藏",
+      search: "搜索收藏",
       save: (name) => `收藏${name}`,
       remove: (name) => `取消收藏${name}`,
       count: (count) => `已收藏 ${count} 款`,

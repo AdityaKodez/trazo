@@ -5,6 +5,7 @@ import { findStickerMeta } from "trazo/meta";
 import { paletteOptions, type PaletteId } from "@/config/palette";
 
 const STORAGE_KEY = "trazo:saved-stickers:v1";
+export const BOOKMARKS_PATH = "/library/bookmarks";
 const EMPTY_IDS: readonly string[] = [];
 const EMPTY_SNAPSHOT = { ids: EMPTY_IDS, storageUnavailable: false };
 type SavedSnapshot = typeof EMPTY_SNAPSHOT;
@@ -77,7 +78,7 @@ export function addSavedStickers(ids: readonly string[]) {
 }
 
 export function createCollectionUrl(ids: readonly string[], paletteId: PaletteId): string {
-  const url = new URL("/library", window.location.origin);
+  const url = new URL(BOOKMARKS_PATH, window.location.origin);
   url.hash = `collection=${validIds(ids).join(",")}&palette=${paletteId}`;
   return url.href;
 }

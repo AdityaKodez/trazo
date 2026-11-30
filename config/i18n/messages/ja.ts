@@ -7,6 +7,7 @@ const ja: Messages = {
     home: "Trazo · React / Vue / Svelte 対応の手描きクレヨン SVG ステッカー",
     library: `${STICKER_COUNT} 種の無料手描きクレヨン SVG ステッカー | Trazo`,
     skill: "Trazo イラストレーションスキル | Trazo",
+    bookmarks: "ブックマーク | Trazo",
     stickerDetail: (name) => `${name} — 無料クレヨン SVG ステッカー | Trazo`,
     notFound: "404 · ページが見つかりません | Trazo",
   },
@@ -132,7 +133,9 @@ const ja: Messages = {
     locateStickerAriaLabel: (name) => `キャンバス上で「${name}」を探す`,
     locateOnCanvasTooltip: "キャンバス上で表示",
     bookmarks: {
-      tabLabel: "保存済み",
+      title: "ブックマーク",
+      back: "ブックマークに戻る",
+      search: "ブックマークを検索",
       save: (name) => `「${name}」を保存`,
       remove: (name) => `「${name}」の保存を解除`,
       count: (count) => `${count}点保存済み`,
