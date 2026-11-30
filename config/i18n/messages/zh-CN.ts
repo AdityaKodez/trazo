@@ -144,7 +144,6 @@ const zhCN: Messages = {
       linkCopied: "链接已复制",
       copyFailed: "无法复制链接，请重试。",
       storageUnavailable: "收藏仅在本次访问中保留，浏览器存储不可用。",
-      showControls: (count) => `显示 ${count} 款已收藏贴纸的操作`,
     },
     emptyTitle: "暂时没有相近的贴纸",
     emptyDescription: "试试更短的名称，或换个说法。",

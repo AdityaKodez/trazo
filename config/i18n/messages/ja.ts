@@ -145,7 +145,6 @@ const ja: Messages = {
       linkCopied: "リンクをコピーしました",
       copyFailed: "リンクをコピーできませんでした。もう一度お試しください。",
       storageUnavailable: "保存は今回の閲覧中のみ有効です。ブラウザーのストレージを利用できません。",
-      showControls: (count) => `保存した${count}点の操作を表示`,
     },
     emptyTitle: "近いステッカーはまだありません",
     emptyDescription: "短い名前や別の言い方で探してみてください。",

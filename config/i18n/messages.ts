@@ -93,7 +93,6 @@ export interface Messages {
       linkCopied: string;
       copyFailed: string;
       storageUnavailable: string;
-      showControls: (count: number) => string;
     };
     emptyTitle: string;
     emptyDescription: string;
@@ -353,7 +352,6 @@ export const en: Messages = {
       linkCopied: "Link copied",
       copyFailed: "Couldn’t copy link. Try again.",
       storageUnavailable: "Bookmarks are saved for this visit. Browser storage is unavailable.",
-      showControls: (count) => `Show controls for ${count} saved stickers`,
     },
     emptyTitle: "Nothing close yet",
     emptyDescription: "Try a shorter name or another description.",

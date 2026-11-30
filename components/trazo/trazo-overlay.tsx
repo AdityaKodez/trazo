@@ -874,7 +874,6 @@ function LibraryPalette({
   const shareCopy = useCopy();
   const paletteId = bookmarks ? bookmarkPaletteId : canvasPaletteId;
   const tileColor = stickerColor(paletteId);
-  const bookmarkPreviewIds = useMemo(() => savedIds.slice(-4), [savedIds]);
   const modKey = useModKey();
   const gridRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
@@ -1058,10 +1057,6 @@ function LibraryPalette({
     return () => observer.disconnect();
   }, [gridActive, renderedStickers]);
 
-  useEffect(() => {
-    if (gridActive && bookmarks && tileColor) loadVisibleStickerArt(bookmarkPreviewIds);
-  }, [bookmarkPreviewIds, bookmarks, gridActive, tileColor]);
-
   // Reference loaderVersion so newly loaded category chunks immediately paint
   void loaderVersion;
 
@@ -1200,14 +1195,9 @@ function LibraryPalette({
             <div aria-hidden="true" className="pointer-events-none -my-2.5 ml-auto flex shrink-0 translate-y-3 items-end -space-x-3.5 pr-0.5 sm:translate-y-[14px] sm:-space-x-3">
               {emptySaved ? (
                 <Image src={SAVED_BOOKMARK_ICON_SRC} alt="" width={42} height={42} unoptimized draggable={false} className={bookmarkHeaderStickerClass} />
-              ) : bookmarkPreviewIds.map((id) => {
-                const def = tileColor ? getLoadedSticker(id) : undefined;
-                return def ? (
-                  <Sticker key={id} def={def} size={42} color={tileColor} className={bookmarkHeaderStickerClass} />
-                ) : (
-                  <Image key={id} src={`/library/${id}/sticker.svg`} alt="" width={42} height={42} unoptimized draggable={false} className={bookmarkHeaderStickerClass} />
-                );
-              })}
+              ) : savedIds.slice(-4).map((id) => (
+                <Image key={id} src={`/library/${id}/sticker.svg`} alt="" width={42} height={42} unoptimized draggable={false} className={bookmarkHeaderStickerClass} />
+              ))}
             </div>
           </div>
           <IconAction label={messages.detail.close} onClick={() => setOverlayOpen(false)}>
@@ -1420,12 +1410,7 @@ function LibraryPalette({
           </div>
         )}
           {savedIds.length > 0 ? (
-            <SavedCollectionToolbar
-              label={t.bookmarks.showControls(savedIds.length)}
-              isMobile={isMobile}
-              alwaysVisible={!bookmarks}
-              keepExpanded={showBookmarkPalette}
-            >
+            <SavedCollectionToolbar>
                 {!showBookmarkPalette ? (
                   <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
                     <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
