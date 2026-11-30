@@ -290,9 +290,11 @@ const overlaySpritePaths = [];
 let rawTotal = 0;
 let optTotal = 0;
 
-for (const [name, weight] of Object.entries(weights)) {
+for (const [name, entry] of Object.entries(weights)) {
+  const sourceName = typeof entry === "string" ? name : entry.icon;
+  const weight = typeof entry === "string" ? entry : entry.weight;
   // scribbles-icons 1.0.1 ships all three paths in each component module.
-  const source = await readFile(new URL(`icons/${name}.js`, packageDist), "utf8");
+  const source = await readFile(new URL(`icons/${sourceName}.js`, packageDist), "utf8");
   const rawPath = source.match(new RegExp(`^\\s*"${weight}": "([Mm][a-zA-Z0-9., +\\-]+)",?$`, "m"))?.[1];
   if (!rawPath) throw new Error(`Missing ${name} (${weight}) in scribbles-icons`);
 

@@ -79,6 +79,20 @@ export interface Messages {
     stickersListboxAriaLabel: string;
     locateStickerAriaLabel: (name: string) => string;
     locateOnCanvasTooltip: string;
+    bookmarks: {
+      tabLabel: string;
+      save: (name: string) => string;
+      remove: (name: string) => string;
+      count: (count: number) => string;
+      emptyTitle: string;
+      emptyDescription: string;
+      browse: string;
+      share: string;
+      linkCopied: string;
+      copyFailed: string;
+      storageUnavailable: string;
+      showControls: (count: number) => string;
+    };
     emptyTitle: string;
     emptyDescription: string;
     emptyKeyboardMashTitle: string;
@@ -323,6 +337,20 @@ export const en: Messages = {
     stickersListboxAriaLabel: "Stickers",
     locateStickerAriaLabel: (name) => `Locate ${name} on canvas`,
     locateOnCanvasTooltip: "Locate on canvas",
+    bookmarks: {
+      tabLabel: "Saved",
+      save: (name) => `Save ${name}`,
+      remove: (name) => `Remove ${name} from saved`,
+      count: (count) => `${count} saved`,
+      emptyTitle: "A little space for your favorites",
+      emptyDescription: "Tap the bookmark on any sticker to keep it here.",
+      browse: "Browse stickers",
+      share: "Copy collection link",
+      linkCopied: "Link copied",
+      copyFailed: "Couldn’t copy link. Try again.",
+      storageUnavailable: "Bookmarks are saved for this visit. Browser storage is unavailable.",
+      showControls: (count) => `Show controls for ${count} saved stickers`,
+    },
     emptyTitle: "Nothing close yet",
     emptyDescription: "Try a shorter name or another description.",
     emptyKeyboardMashTitle: "Your keyboard made a doodle.",

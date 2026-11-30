@@ -17,6 +17,7 @@ import { findStickerMeta, trazoCatalogMeta } from "trazo/meta";
 import { CANVAS_WORLD, findCanvasPlacement } from "@/config/canvas";
 import { type PaletteId } from "@/config/palette";
 import { playLocateShakeSound, playStickerResetSound } from "@/lib/sound";
+import { addSavedStickers, readSharedCollection } from "@/lib/use-saved-stickers";
 import {
   loadStickerById,
   useStickerDef,
@@ -140,7 +141,7 @@ function commitStickerOffsets(next: StickerOffsetMap): void {
 }
 
 export type OverlayView = "grid" | "detail" | "skill";
-export type CategoryFilter = "all" | StickerCategory;
+export type CategoryFilter = "all" | "saved" | StickerCategory;
 
 export const AGENT_SKILL_PATH = "/library/skill";
 
@@ -302,6 +303,27 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    function importCollection() {
+      if (window.location.pathname !== "/library") return;
+      const collection = readSharedCollection(window.location.hash);
+      if (!collection || collection.ids.length === 0) return;
+      addSavedStickers(collection.ids);
+      setActiveCategory("saved");
+      setSearchQuery("");
+      if (collection.paletteId) setPaletteId(collection.paletteId);
+      // Consume the import so refresh/back cannot restore a bookmark the user removes.
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    importCollection();
+    window.addEventListener("hashchange", importCollection);
+    window.addEventListener("popstate", importCollection);
+    return () => {
+      window.removeEventListener("hashchange", importCollection);
+      window.removeEventListener("popstate", importCollection);
+    };
   }, []);
 
   const closeOverlay = useCallback(() => {
