@@ -2814,8 +2814,6 @@ export const TrazoOverlay = memo(function TrazoOverlay({
         }}
         className={cn(
           overlayDialogClass,
-          "transition-[translate,--scrollbar-alpha] motion-reduce:transition-[--scrollbar-alpha]",
-          overlayView === "bookmarks" && "translate-y-[calc(38dvh_-_50%)]",
           overlayView === "grid"
             ? "w-[min(640px,calc(100%-2rem))]"
             : "w-[min(480px,calc(100%-2rem))]",
