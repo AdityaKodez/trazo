@@ -6,6 +6,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,7 +14,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useIsPresent, useReducedMotion } from "motion/react";
 import { starfishDef } from "trazo/catalog/ocean";
 import {
   toSvgString,
@@ -80,7 +81,10 @@ import { OverlayMobileDrawer } from "@/components/trazo/overlay-mobile-drawer";
 import {
   overlayCardClass,
   overlayDialogClass,
-  useIsMobile,
+  overlayTransitionDuration,
+  overlayTransitionEase,
+  useOverlayLayout,
+  useOverlayResize,
 } from "@/components/trazo/overlay-layout";
 import { RotationDial } from "@/components/trazo/rotation-dial";
 import { RelatedStickersFan } from "@/components/trazo/related-stickers-fan";
@@ -90,6 +94,7 @@ import {
   useTrazoCanvasState,
   useTrazoOverlayState,
   type CategoryFilter,
+  type OverlayView,
 } from "@/components/trazo/trazo-experience";
 import { getMessages } from "@/config/i18n/messages";
 import {
@@ -245,7 +250,7 @@ const SKILL_EXAMPLES = [
   },
 ] as const;
 
-type SlotComponent = ComponentType<{ className?: string; children: ReactNode }>;
+type SlotComponent = ComponentType<{ className?: string; children: ReactNode }> | "h2" | "p";
 
 function optionId(id: string) {
   return `trazo-sticker-${id}`;
@@ -466,7 +471,9 @@ const LibraryTile = memo(function LibraryTile({
       data-sticker-id={item.id}
       role="option"
       aria-selected={isActive}
-      onPointerMove={() => onHover(item.id)}
+      onPointerMove={(event) => {
+        if (event.pointerType !== "touch") onHover(item.id);
+      }}
       onClick={() => onOpen(item.id)}
       className="library-tile group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-2 pb-2.5 pt-3.5 [content-visibility:auto] [contain-intrinsic-size:auto_108px]"
     >
@@ -788,16 +795,22 @@ function PackDownloadButton({
   );
 }
 
+type LibraryPosition = { top: number; left: number; selectedId: string | null };
+
 function LibraryPalette({
   Title,
   Description,
   isMobile,
   stars,
+  position,
+  onPositionChange,
 }: {
   Title: SlotComponent;
   Description: SlotComponent;
   isMobile: boolean;
   stars: number | null;
+  position: LibraryPosition;
+  onPositionChange: (position: LibraryPosition) => void;
 }) {
   const { paletteId } = useTrazoCanvasState();
   const { activeCategory, searchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
@@ -821,14 +834,28 @@ function LibraryPalette({
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const tabsInnerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [gridPainted, setGridPainted] = useState(false);
+  const [hoveredId, setHoveredId] = useState(position.selectedId);
+  const [gridPainted, setGridPainted] = useState(position.top > 0);
   const animateHighlights = gridPainted && !reduceMotion;
   const starPromptStatus = useStarPromptStatus();
   const [promptVerbKey, setPromptVerbKey] = useState<StarPromptVerbKey | null>(null);
   const [starPromptSeq, setStarPromptSeq] = useState(0);
   const [justStarred, setJustStarred] = useState(false);
   const starThankYouTimerRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (gridRef.current) gridRef.current.scrollTop = position.top;
+    if (tabsRef.current) tabsRef.current.scrollLeft = position.left;
+  }, [position]);
+
+  const openFromGrid = useCallback((id: string) => {
+    onPositionChange({
+      top: gridRef.current?.scrollTop ?? 0,
+      left: tabsRef.current?.scrollLeft ?? 0,
+      selectedId: id,
+    });
+    openStickerDetail(id);
+  }, [onPositionChange, openStickerDetail]);
 
   useEffect(() => {
     return () => {
@@ -1031,7 +1058,7 @@ function LibraryPalette({
         if (event.metaKey || event.ctrlKey) {
           locateOnCanvas(activeId);
         } else {
-          openStickerDetail(activeId);
+          openFromGrid(activeId);
         }
         break;
     }
@@ -1257,7 +1284,7 @@ function LibraryPalette({
             role="listbox"
             aria-label={t.stickersListboxAriaLabel}
             className={cn(
-              "palette-scroll grid grid-cols-3 content-start gap-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 min-[420px]:grid-cols-4 sm:grid-cols-5 sm:gap-1 sm:px-3.5 sm:pb-3",
+              "palette-scroll grid grid-cols-3 content-start gap-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 [overflow-anchor:none] min-[420px]:grid-cols-4 sm:grid-cols-5 sm:gap-1 sm:px-3.5 sm:pb-3",
               isMobile ? "min-h-0 flex-1" : "min-h-0 max-h-[min(50dvh,400px)] flex-1",
             )}
           >
@@ -1275,7 +1302,7 @@ function LibraryPalette({
                   color={tileColor}
                   reduceMotion={reduceMotion}
                   onHover={setHoveredId}
-                  onOpen={openStickerDetail}
+                  onOpen={openFromGrid}
                   onLocate={locateOnCanvas}
                 />
               );
@@ -2389,6 +2416,65 @@ function AgentSkillView({
   );
 }
 
+function OverlayPanel({
+  Title,
+  Description,
+  view,
+  isMobile,
+  stars,
+  position,
+  onPositionChange,
+}: {
+  Title: SlotComponent;
+  Description: SlotComponent;
+  view: OverlayView;
+  isMobile: boolean;
+  stars: number | null;
+  position: LibraryPosition;
+  onPositionChange: (position: LibraryPosition) => void;
+}) {
+  const active = useIsPresent();
+  const reduceMotion = useReducedMotion();
+  const offset = reduceMotion ? 0 : view === "grid" ? -12 : 12;
+  // Only the active view supplies the dialog's accessible title and description.
+  const PanelTitle = active ? Title : "h2";
+  const PanelDescription = active ? Description : "p";
+
+  return (
+    <m.div
+      data-trazo-overlay-view={view}
+      inert={!active}
+      tabIndex={-1}
+      initial={{ opacity: reduceMotion ? 1 : 0, transform: `translateX(${offset}px)` }}
+      animate={{ opacity: 1, transform: "translateX(0px)" }}
+      exit={{ opacity: 0, transform: `translateX(${-offset}px)` }}
+      transition={{
+        duration: reduceMotion ? 0 : overlayTransitionDuration / 1000,
+        ease: overlayTransitionEase,
+      }}
+      className={cn(
+        "flex min-h-0 min-w-0 flex-1 flex-col outline-none",
+        !active && "pointer-events-none absolute inset-0",
+      )}
+    >
+      {view === "grid" ? (
+        <LibraryPalette
+          Title={PanelTitle}
+          Description={PanelDescription}
+          isMobile={isMobile}
+          stars={stars}
+          position={position}
+          onPositionChange={onPositionChange}
+        />
+      ) : view === "detail" ? (
+        <StickerDetailView Title={PanelTitle} Description={PanelDescription} stars={stars} />
+      ) : (
+        <AgentSkillView Title={PanelTitle} Description={PanelDescription} isMobile={isMobile} />
+      )}
+    </m.div>
+  );
+}
+
 function OverlayBody({
   Title,
   Description,
@@ -2400,49 +2486,54 @@ function OverlayBody({
   isMobile: boolean;
   stars: number | null;
 }) {
-  const { overlayView } = useTrazoOverlayState();
+  const { overlayOpen, overlayView } = useTrazoOverlayState();
   const reduceMotion = useReducedMotion();
-  const offset = overlayView === "grid" ? -12 : 12;
+  const bodyRef = useOverlayResize(overlayView, overlayOpen, reduceMotion);
+  const [position, setPosition] = useState<LibraryPosition>({ top: 0, left: 0, selectedId: null });
+  const previousView = useRef(overlayView);
+
+  useLayoutEffect(() => {
+    const changed = previousView.current !== overlayView;
+    previousView.current = overlayView;
+    if (!changed || !overlayOpen) return;
+
+    const body = bodyRef.current;
+    if (!body) return;
+    if (document.activeElement === document.body || body.contains(document.activeElement)) {
+      const current = body.querySelector<HTMLElement>(`[data-trazo-overlay-view="${overlayView}"]:not([inert])`);
+      const input = !isMobile && current?.querySelector<HTMLElement>('[role="combobox"]');
+      (input || current)?.focus({ preventScroll: true });
+    }
+  }, [bodyRef, isMobile, overlayOpen, overlayView]);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <m.div
-        key={overlayView}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: offset }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -offset }}
-        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-        className="flex min-h-0 min-w-0 flex-1 flex-col"
-      >
-        {overlayView === "grid" ? (
-          // The tile and category highlights can project within the grid
-          // without delaying the surrounding view's exit animation.
-          <AnimatePresence initial={false}>
-            <LibraryPalette
-              Title={Title}
-              Description={Description}
-              isMobile={isMobile}
-              stars={stars}
-            />
-          </AnimatePresence>
-        ) : overlayView === "detail" ? (
-          <StickerDetailView Title={Title} Description={Description} stars={stars} />
-        ) : (
-          <AgentSkillView Title={Title} Description={Description} isMobile={isMobile} />
-        )}
-      </m.div>
-    </AnimatePresence>
+    <div ref={bodyRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <AnimatePresence initial={false}>
+        <OverlayPanel
+          key={overlayView}
+          view={overlayView}
+          Title={Title}
+          Description={Description}
+          isMobile={isMobile}
+          stars={stars}
+          position={position}
+          onPositionChange={setPosition}
+        />
+      </AnimatePresence>
+    </div>
   );
 }
 
 export const TrazoOverlay = memo(function TrazoOverlay({
   stars,
+  initialLibrary,
 }: {
   stars: number | null;
+  initialLibrary: boolean;
 }) {
   const { overlayOpen, overlayView } = useTrazoOverlayState();
   const { setOverlayOpen } = useTrazoActions();
-  const isMobile = useIsMobile();
+  const layout = useOverlayLayout(initialLibrary);
 
   const renderMobileBody = useCallback(
     ({ Title, Description }: { Title: SlotComponent; Description: SlotComponent }) => (
@@ -2484,10 +2575,12 @@ export const TrazoOverlay = memo(function TrazoOverlay({
     };
   }, []);
 
-  if (isMobile) {
+  if (layout !== "desktop") {
     return (
       <OverlayMobileDrawer
         open={overlayOpen}
+        initialLibrary={initialLibrary}
+        firstPaint={layout === "first-paint"}
         onOpenChange={setOverlayOpen}
         overlayView={overlayView}
         renderBody={renderMobileBody}
@@ -2506,7 +2599,9 @@ export const TrazoOverlay = memo(function TrazoOverlay({
         }}
         className={cn(
           overlayDialogClass,
-          overlayView === "grid" ? "max-w-[640px]" : "max-w-[480px]",
+          overlayView === "grid"
+            ? "w-[min(640px,calc(100%-2rem))]"
+            : "w-[min(480px,calc(100%-2rem))]",
         )}
       >
         <OverlayBody Title={DialogTitle} Description={DialogDescription} isMobile={false} stars={stars} />

@@ -4,6 +4,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Drawer as DrawerPrimitive } from "vaul";
 
+const drawerOverlayClass =
+  "fixed inset-0 z-50 bg-black/25 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none";
+
+const drawerContentClass =
+  "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground shadow-[0_-12px_40px_-8px_rgba(0,0,0,0.16)] ring-1 ring-inset ring-foreground/10 data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-12 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-[24px]";
+
 function Drawer({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
@@ -35,35 +41,56 @@ function DrawerOverlay({
   return (
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/25 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none",
-        className,
-      )}
+      className={cn(drawerOverlayClass, className)}
       {...props}
     />
   );
 }
 
+function DrawerHandle() {
+  return <div className="mx-auto mb-0.5 mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/15" />;
+}
+
 function DrawerContent({
   className,
   children,
+  skipOpenAnimation,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+}: React.ComponentProps<typeof DrawerPrimitive.Content> & {
+  skipOpenAnimation?: boolean;
+}) {
+  const animationClass = skipOpenAnimation ? "data-[state=open]:animate-none!" : undefined;
+
   return (
-    <DrawerPortal data-slot="drawer-portal">
-      <DrawerOverlay />
+    <DrawerPortal>
+      <DrawerOverlay className={animationClass} />
       <DrawerPrimitive.Content
         data-slot="drawer-content"
-        className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground shadow-[0_-12px_40px_-8px_rgba(0,0,0,0.16)] ring-1 ring-inset ring-foreground/10 data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-12 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-[24px]",
-          className,
-        )}
+        className={cn(drawerContentClass, animationClass, className)}
         {...props}
       >
-        <div className="mx-auto mb-0.5 mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/15" />
+        <DrawerHandle />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
+  );
+}
+
+// Vaul mounts its content in a browser portal. Share its chrome for first paint.
+function DrawerFirstPaint({ className, children }: React.ComponentProps<"div">) {
+  return (
+    <div className="contents sm:hidden">
+      <div aria-hidden className={drawerOverlayClass} />
+      <div
+        inert
+        data-trazo-library-first-paint=""
+        data-vaul-drawer-direction="bottom"
+        className={cn(drawerContentClass, className)}
+      >
+        <DrawerHandle />
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -120,6 +147,7 @@ export {
   DrawerTrigger,
   DrawerClose,
   DrawerContent,
+  DrawerFirstPaint,
   DrawerHeader,
   DrawerFooter,
   DrawerTitle,

@@ -17,8 +17,9 @@ const LazyTrazoOverlay = dynamic(
  * the library and detail dialog chunk until visitors show intent to use it.
  */
 export function TrazoOverlayHost({ stars }: { stars: number | null }) {
-  const { overlayOpen } = useTrazoOverlayState();
+  const { overlayOpen, overlayView } = useTrazoOverlayState();
   const { setOverlayOpen, openLibraryGrid } = useTrazoActions();
+  const [initialLibrary] = useState(() => overlayOpen && overlayView === "grid");
   const [hasOpened, setHasOpened] = useState(overlayOpen);
 
   if (overlayOpen && !hasOpened) {
@@ -53,5 +54,5 @@ export function TrazoOverlayHost({ stars }: { stars: number | null }) {
     return null;
   }
 
-  return <LazyTrazoOverlay stars={stars} />;
+  return <LazyTrazoOverlay stars={stars} initialLibrary={initialLibrary} />;
 }

@@ -24,10 +24,10 @@ export default async function CanvasLayout({
   return (
     <TrazoProvider>
       <main className="relative h-dvh w-screen overflow-hidden">
+        <TrazoOverlayHost stars={stars} />
         <TopBar stars={stars} />
         <TrazoCanvas npmDownloads={npmDownloads} />
         <BottomDock />
-        <TrazoOverlayHost stars={stars} />
         {children}
       </main>
     </TrazoProvider>
