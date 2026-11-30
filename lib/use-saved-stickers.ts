@@ -5,10 +5,10 @@ import { findStickerMeta } from "trazo/meta";
 import { paletteOptions, type PaletteId } from "@/config/palette";
 
 const STORAGE_KEY = "trazo:saved-stickers:v1";
+const PALETTE_STORAGE_KEY = "trazo:bookmark-palette";
 export const BOOKMARKS_PATH = "/library/bookmarks";
-const EMPTY_IDS: readonly string[] = [];
-const EMPTY_SNAPSHOT = { ids: EMPTY_IDS, storageUnavailable: false };
-type SavedSnapshot = typeof EMPTY_SNAPSHOT;
+type SavedSnapshot = { ids: readonly string[]; paletteId: PaletteId; storageUnavailable: boolean };
+const EMPTY_SNAPSHOT: SavedSnapshot = { ids: [], paletteId: "mix", storageUnavailable: false };
 
 let cache: SavedSnapshot | null = null;
 const listeners = new Set<() => void>();
@@ -20,12 +20,20 @@ function validIds(value: unknown): string[] {
   ))];
 }
 
+function readPaletteId(value: string | null) {
+  return paletteOptions.find((option) => option.id === value)?.id;
+}
+
 function readSaved(): SavedSnapshot {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return { ids: raw ? validIds(JSON.parse(raw)) : EMPTY_IDS, storageUnavailable: false };
+    return {
+      ids: raw ? validIds(JSON.parse(raw)) : EMPTY_SNAPSHOT.ids,
+      paletteId: readPaletteId(window.localStorage.getItem(PALETTE_STORAGE_KEY)) ?? EMPTY_SNAPSHOT.paletteId,
+      storageUnavailable: false,
+    };
   } catch {
-    return { ids: cache?.ids ?? EMPTY_IDS, storageUnavailable: true };
+    return { ...(cache ?? EMPTY_SNAPSHOT), storageUnavailable: true };
   }
 }
 
@@ -40,7 +48,7 @@ function emit() {
 }
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== null && event.key !== STORAGE_KEY) return;
+  if (event.key !== null && event.key !== STORAGE_KEY && event.key !== PALETTE_STORAGE_KEY) return;
   cache = readSaved();
   emit();
 }
@@ -56,15 +64,23 @@ function subscribe(listener: () => void) {
   };
 }
 
-function writeSaved(ids: readonly string[]) {
+function writeSavedPreference(key: string, value: string, next: SavedSnapshot) {
   let storageUnavailable = false;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(key, value);
   } catch {
     storageUnavailable = true;
   }
-  cache = { ids, storageUnavailable };
+  cache = { ...next, storageUnavailable };
   emit();
+}
+
+function writeSaved(ids: readonly string[]) {
+  writeSavedPreference(STORAGE_KEY, JSON.stringify(ids), { ...getSnapshot(), ids });
+}
+
+export function setBookmarkPalette(paletteId: PaletteId) {
+  writeSavedPreference(PALETTE_STORAGE_KEY, paletteId, { ...getSnapshot(), paletteId });
 }
 
 export function toggleSavedSticker(id: string) {
@@ -87,7 +103,7 @@ export function readSharedCollection(hash: string) {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const collection = params.get("collection");
   if (collection === null) return null;
-  const paletteId = paletteOptions.find((option) => option.id === params.get("palette"))?.id;
+  const paletteId = readPaletteId(params.get("palette"));
   return { ids: validIds(collection.split(",")), paletteId };
 }
 

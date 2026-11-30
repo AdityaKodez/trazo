@@ -83,7 +83,6 @@ export interface Messages {
     bookmarks: {
       title: string;
       back: string;
-      search: string;
       save: (name: string) => string;
       remove: (name: string) => string;
       count: (count: number) => string;
@@ -344,7 +343,6 @@ export const en: Messages = {
     bookmarks: {
       title: "Bookmarks",
       back: "Back to bookmarks",
-      search: "Search bookmarks",
       save: (name) => `Save ${name}`,
       remove: (name) => `Remove ${name} from saved`,
       count: (count) => `${count} saved`,

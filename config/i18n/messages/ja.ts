@@ -135,7 +135,6 @@ const ja: Messages = {
     bookmarks: {
       title: "ブックマーク",
       back: "ブックマークに戻る",
-      search: "ブックマークを検索",
       save: (name) => `「${name}」を保存`,
       remove: (name) => `「${name}」の保存を解除`,
       count: (count) => `${count}点保存済み`,

@@ -134,7 +134,6 @@ const zhCN: Messages = {
     bookmarks: {
       title: "收藏",
       back: "返回收藏",
-      search: "搜索收藏",
       save: (name) => `收藏${name}`,
       remove: (name) => `取消收藏${name}`,
       count: (count) => `已收藏 ${count} 款`,

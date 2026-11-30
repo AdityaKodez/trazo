@@ -6,6 +6,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -129,7 +130,7 @@ import { useCopy } from "@/lib/use-copy";
 import { useLocale, type Locale } from "@/lib/use-locale";
 import { useModKey } from "@/lib/use-mod-key";
 import { usePreviewTheme, writePreviewTheme } from "@/lib/use-preview-theme";
-import { createCollectionUrl, toggleSavedSticker, useSavedStickers } from "@/lib/use-saved-stickers";
+import { createCollectionUrl, setBookmarkPalette, toggleSavedSticker, useSavedStickers } from "@/lib/use-saved-stickers";
 import {
   dismissStarPrompt,
   markStarPromptStarred,
@@ -162,6 +163,7 @@ function resolveStarPromptVerb(
 }
 
 const SAVED_BOOKMARK_ICON_SRC = "/ui-icons/saved-bookmark.svg";
+const bookmarkHeaderStickerClass = "size-[34px] shrink-0 select-none drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.08)] odd:-rotate-12 even:-translate-y-0.5 even:rotate-6 sm:size-[42px]";
 
 const CATEGORY_TABS: readonly {
   id: CategoryFilter;
@@ -284,13 +286,16 @@ function Kbd({ children, className }: { children: ReactNode; className?: string 
 function MiniPaletteBar({
   paletteId,
   onSelect,
+  className,
 }: {
   paletteId: PaletteId;
   onSelect: (id: PaletteId) => void;
+  className?: string;
 }) {
   const locale = useLocale();
   const messages = getMessages(locale);
   const reduceMotion = useReducedMotion();
+  const selectionId = useId();
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -313,7 +318,7 @@ function MiniPaletteBar({
       aria-label={messages.detail.previewPaletteAriaLabel}
       onKeyDown={handleKeyDown}
       data-vaul-no-drag=""
-      className="inline-flex w-full items-center justify-between gap-0.5 rounded-full bg-muted/50 p-1 ring-1 ring-inset ring-foreground/[0.08] sm:w-fit sm:justify-start"
+      className={cn("inline-flex w-full items-center justify-between gap-0.5 rounded-full bg-muted/50 p-1 ring-1 ring-inset ring-foreground/[0.08] sm:w-fit sm:justify-start", className)}
     >
       {paletteOptions.map((option: PaletteOption, index) => {
         const isSelected = paletteId === option.id;
@@ -336,13 +341,14 @@ function MiniPaletteBar({
             {isSelected ? (
               <m.span
                 aria-hidden
-                layoutId="detail-swatch-selection"
+                layoutId={selectionId}
                 transition={reduceMotion ? { duration: 0 } : highlightSpring}
                 className="absolute inset-0 rounded-full bg-background shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-[1.5px] ring-foreground/80"
               />
             ) : null}
             <span
               aria-hidden
+              data-ink={option.kind === "ink" ? "" : undefined}
               style={
                 option.kind === "mix"
                   ? { background: MIX_GRADIENT }
@@ -842,13 +848,12 @@ function LibraryPalette({
   position: LibraryPosition;
   onPositionChange: (position: LibraryPosition) => void;
 }) {
-  const { paletteId } = useTrazoCanvasState();
-  const { activeCategory, searchQuery: librarySearchQuery, bookmarkSearchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
+  const { paletteId: canvasPaletteId } = useTrazoCanvasState();
+  const { activeCategory, searchQuery: librarySearchQuery, overlayOpen, overlayView } = useTrazoOverlayState();
   const gridActive = overlayOpen && overlayView === (bookmarks ? "bookmarks" : "grid");
   const {
     setActiveCategory,
-    setSearchQuery: setLibrarySearchQuery,
-    setBookmarkSearchQuery,
+    setSearchQuery,
     openBookmarks,
     openStickerDetail,
     openAgentSkill,
@@ -861,20 +866,22 @@ function LibraryPalette({
   const t = messages.library;
   const reduceMotion = useReducedMotion();
   const loaderVersion = useStickerLoaderVersion();
-  const { ids: savedIds, storageUnavailable } = useSavedStickers();
+  const { ids: savedIds, paletteId: bookmarkPaletteId, storageUnavailable } = useSavedStickers();
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
   const savedStickers = useMemo(() => trazoCatalogMeta.filter((item) => savedSet.has(item.id)), [savedSet]);
-  const searchQuery = bookmarks ? bookmarkSearchQuery : librarySearchQuery;
-  const setSearchQuery = bookmarks ? setBookmarkSearchQuery : setLibrarySearchQuery;
+  const searchQuery = bookmarks ? "" : librarySearchQuery;
   const listboxId = bookmarks ? "trazo-bookmarks-listbox" : LISTBOX_ID;
   const shareCopy = useCopy();
+  const paletteId = bookmarks ? bookmarkPaletteId : canvasPaletteId;
   const tileColor = stickerColor(paletteId);
+  const bookmarkPreviewIds = useMemo(() => savedIds.slice(-4), [savedIds]);
   const modKey = useModKey();
   const gridRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const tabsInnerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [hoveredId, setHoveredId] = useState(position.selectedId);
+  const [showBookmarkPalette, setShowBookmarkPalette] = useState(false);
   const [gridPainted, setGridPainted] = useState(position.top > 0);
   const animateHighlights = gridPainted && !reduceMotion;
   const starPromptStatus = useStarPromptStatus();
@@ -980,9 +987,11 @@ function LibraryPalette({
   }, [gridActive]);
 
   const { filteredStickers, canBroadenSearch } = useMemo(() => {
+    if (bookmarks) return { filteredStickers: savedStickers, canBroadenSearch: false };
+
     const q = searchQuery.trim().toLowerCase();
-    const matches = (bookmarks ? savedStickers : trazoCatalogMeta).filter((item) => {
-      if (!bookmarks && activeCategory !== "all" && item.category !== activeCategory) {
+    const matches = trazoCatalogMeta.filter((item) => {
+      if (activeCategory !== "all" && item.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
@@ -991,7 +1000,7 @@ function LibraryPalette({
     return {
       filteredStickers: matches,
       canBroadenSearch:
-        (bookmarks || activeCategory !== "all") &&
+        activeCategory !== "all" &&
         q.length > 0 &&
         matches.length === 0 &&
         trazoCatalogMeta.some((item) => matchesStickerSearch(item, q)),
@@ -1002,7 +1011,7 @@ function LibraryPalette({
   const isKeyboardMash =
     !hasResults && !canBroadenSearch && isStickerSearchKeyboardMash(searchQuery);
   const emptyTitle = emptySaved ? t.bookmarks.emptyTitle : canBroadenSearch
-    ? t.emptyCategoryTitle(bookmarks ? t.bookmarks.title : messages.categories[activeCategory])
+    ? t.emptyCategoryTitle(messages.categories[activeCategory])
     : isKeyboardMash
       ? t.emptyKeyboardMashTitle
       : t.emptyTitle;
@@ -1049,6 +1058,10 @@ function LibraryPalette({
     return () => observer.disconnect();
   }, [gridActive, renderedStickers]);
 
+  useEffect(() => {
+    if (gridActive && bookmarks && tileColor) loadVisibleStickerArt(bookmarkPreviewIds);
+  }, [bookmarkPreviewIds, bookmarks, gridActive, tileColor]);
+
   // Reference loaderVersion so newly loaded category chunks immediately paint
   void loaderVersion;
 
@@ -1075,8 +1088,8 @@ function LibraryPalette({
     document.getElementById(optionId(listboxId, nextId))?.scrollIntoView({ block: "nearest" });
   }
 
-  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (!activeId || event.nativeEvent.isComposing) return;
+  function handleStickerNavigation(event: KeyboardEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget || !activeId || event.nativeEvent.isComposing) return;
     switch (event.key) {
       case "ArrowRight":
         event.preventDefault();
@@ -1107,18 +1120,12 @@ function LibraryPalette({
 
   function searchAcrossCategories() {
     setActiveCategory("all");
-    if (bookmarks) {
-      setLibrarySearchQuery(searchQuery);
-      backToGrid();
-      return;
-    }
     setHoveredId(null);
     tabsRef.current?.scrollTo({ left: 0 });
     inputRef.current?.focus();
   }
 
   function showBookmarks() {
-    setBookmarkSearchQuery("");
     if (bookmarks) {
       setHoveredId(null);
       gridRef.current?.scrollTo({ top: 0 });
@@ -1127,86 +1134,94 @@ function LibraryPalette({
   }
 
   const searchRow = (
-    <div
-      className={cn(
-        "flex shrink-0 items-center gap-2.5 px-3 sm:px-3.5",
-        bookmarks ? "border-b border-foreground/[0.07]" : "pb-1.5 pt-0.5",
-      )}
-    >
-        <Search className="size-[18px] shrink-0 text-muted-foreground" />
-        <input
-          ref={inputRef}
-          type="text"
-          role="combobox"
-          aria-expanded={hasResults}
-          aria-controls={hasResults ? listboxId : undefined}
-          aria-activedescendant={activeId ? optionId(listboxId, activeId) : undefined}
-          aria-autocomplete="list"
-          aria-label={bookmarks ? t.bookmarks.search : t.searchAriaLabel}
-          autoComplete="off"
-          spellCheck={false}
-          value={searchQuery}
-          onChange={(event) => {
-            setSearchQuery(event.target.value);
-            setHoveredId(null);
-          }}
-          onKeyDown={handleInputKeyDown}
-          placeholder={bookmarks ? `${t.bookmarks.search}…` : t.searchPlaceholder}
-          className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80 sm:h-11 sm:text-[15px]"
-        />
-        <AnimatePresence initial={false}>
-          {searchQuery ? (
-            <m.button
-              type="button"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ duration: 0.14 }}
-              onClick={() => {
-                setSearchQuery("");
-                inputRef.current?.focus();
-              }}
-              aria-label={t.clearSearchAriaLabel}
-              className="flex size-8 items-center justify-center rounded-full text-muted-foreground micro-transition hover:bg-background/85 hover:text-foreground sm:size-7"
-            >
-              <X className="size-3.5" />
-            </m.button>
-          ) : null}
-        </AnimatePresence>
-        {!bookmarks ? <button
-          type="button"
-          onClick={() => setOverlayOpen(false)}
-          aria-label={t.closeLibraryAriaLabel}
-          className="group hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:block"
-        >
-          <Kbd className="micro-transition group-hover:text-foreground">esc</Kbd>
-        </button> : null}
+    <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-0.5 sm:px-3.5">
+      <Search className="size-[18px] shrink-0 text-muted-foreground" />
+      <input
+        ref={inputRef}
+        type="text"
+        role="combobox"
+        aria-expanded={hasResults}
+        aria-controls={hasResults ? listboxId : undefined}
+        aria-activedescendant={activeId ? optionId(listboxId, activeId) : undefined}
+        aria-autocomplete="list"
+        aria-label={t.searchAriaLabel}
+        autoComplete="off"
+        spellCheck={false}
+        value={searchQuery}
+        onChange={(event) => {
+          setSearchQuery(event.target.value);
+          setHoveredId(null);
+        }}
+        onKeyDown={handleStickerNavigation}
+        placeholder={t.searchPlaceholder}
+        className="h-10 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80 sm:h-11 sm:text-[15px]"
+      />
+      <AnimatePresence initial={false}>
+        {searchQuery ? (
+          <m.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={{ duration: 0.14 }}
+            onClick={() => {
+              setSearchQuery("");
+              inputRef.current?.focus();
+            }}
+            aria-label={t.clearSearchAriaLabel}
+            className="flex size-8 items-center justify-center rounded-full text-muted-foreground micro-transition hover:bg-background/85 hover:text-foreground sm:size-7"
+          >
+            <X className="size-3.5" />
+          </m.button>
+        ) : null}
+      </AnimatePresence>
+      <button
+        type="button"
+        onClick={() => setOverlayOpen(false)}
+        aria-label={t.closeLibraryAriaLabel}
+        className="group hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring sm:block"
+      >
+        <Kbd className="micro-transition group-hover:text-foreground">esc</Kbd>
+      </button>
     </div>
   );
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", isMobile && "h-full")}>
       {bookmarks ? (
-        <div className="flex shrink-0 items-center gap-1 px-1.5 pb-1.5 pt-0.5 sm:px-2">
+        <div className="relative z-0 flex shrink-0 items-center gap-1 px-1.5 pb-1.5 pt-0.5 sm:px-2">
           <IconAction label={messages.detail.backToLibrary} onClick={backToGrid}>
             <ArrowLeft className="size-4" />
           </IconAction>
-          <Title className="min-w-0 flex-1 truncate px-1 text-center text-base font-semibold tracking-tight text-foreground">
-            {t.bookmarks.title}
-          </Title>
+          <div className="flex min-w-0 flex-1 items-center gap-2 px-1">
+            <Title className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">
+              {t.bookmarks.title}
+            </Title>
+            <div aria-hidden="true" className="pointer-events-none -my-2.5 ml-auto flex shrink-0 translate-y-3 items-end -space-x-3.5 pr-0.5 sm:translate-y-[14px] sm:-space-x-3">
+              {emptySaved ? (
+                <Image src={SAVED_BOOKMARK_ICON_SRC} alt="" width={42} height={42} unoptimized draggable={false} className={bookmarkHeaderStickerClass} />
+              ) : bookmarkPreviewIds.map((id) => {
+                const def = tileColor ? getLoadedSticker(id) : undefined;
+                return def ? (
+                  <Sticker key={id} def={def} size={42} color={tileColor} className={bookmarkHeaderStickerClass} />
+                ) : (
+                  <Image key={id} src={`/library/${id}/sticker.svg`} alt="" width={42} height={42} unoptimized draggable={false} className={bookmarkHeaderStickerClass} />
+                );
+              })}
+            </div>
+          </div>
           <IconAction label={messages.detail.close} onClick={() => setOverlayOpen(false)}>
             <X className="size-3.5" />
           </IconAction>
         </div>
       ) : <Title className="sr-only">{t.srTitle}</Title>}
       <Description className="sr-only">
-        {emptySaved ? t.bookmarks.emptyDescription : t.srDescription(bookmarks ? savedIds.length : STICKER_COUNT, modKey)}
+        {bookmarks ? (emptySaved ? t.bookmarks.emptyDescription : t.bookmarks.count(savedIds.length)) : t.srDescription(STICKER_COUNT, modKey)}
       </Description>
       {bookmarks ? null : searchRow}
 
       {/* Inset white card for categories + sticker grid */}
-      <div data-library-container="" className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.07]">
-        {bookmarks && !emptySaved ? searchRow : null}
+      <div data-library-container="" className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-inset ring-foreground/[0.07]", bookmarks && "z-10")}>
         {/* Category chips */}
         {!bookmarks ? <div
           ref={tabsRef}
@@ -1295,9 +1310,9 @@ function LibraryPalette({
         {/* Sticker grid */}
         {!hasResults ? (
           <div className={cn("flex flex-col items-center justify-center px-6 pt-8 text-center", savedIds.length > 0 ? "pb-24" : "pb-12")}>
-            {emptySaved || !canBroadenSearch ? (
+            {!emptySaved && !canBroadenSearch ? (
               <Image
-                src={emptySaved ? SAVED_BOOKMARK_ICON_SRC : `/library/${isKeyboardMash ? "zigzag-scribble" : "question-mark"}/sticker.svg`}
+                src={`/library/${isKeyboardMash ? "zigzag-scribble" : "question-mark"}/sticker.svg`}
                 alt=""
                 width={40}
                 height={40}
@@ -1316,7 +1331,7 @@ function LibraryPalette({
             >
               {emptyTitle}
             </p>
-            {canBroadenSearch && !emptySaved ? (
+            {canBroadenSearch ? (
               <button
                 type="button"
                 onClick={searchAcrossCategories}
@@ -1334,7 +1349,7 @@ function LibraryPalette({
               <button
                 type="button"
                 onClick={() => {
-                  setLibrarySearchQuery("");
+                  setSearchQuery("");
                   setActiveCategory("all");
                   backToGrid();
                 }}
@@ -1348,12 +1363,7 @@ function LibraryPalette({
                   type="button"
                   onClick={() => {
                     setSearchQuery("");
-                    if (bookmarks) {
-                      setHoveredId(null);
-                      inputRef.current?.focus();
-                    } else {
-                      searchAcrossCategories();
-                    }
+                    searchAcrossCategories();
                   }}
                   className="min-h-8 rounded-sm px-0.5 font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -1376,10 +1386,13 @@ function LibraryPalette({
             id={listboxId}
             role="listbox"
             aria-label={t.stickersListboxAriaLabel}
+            tabIndex={bookmarks ? 0 : undefined}
+            aria-activedescendant={bookmarks && activeId ? optionId(listboxId, activeId) : undefined}
+            onKeyDown={bookmarks ? handleStickerNavigation : undefined}
             className={cn(
               "palette-scroll grid grid-cols-3 content-start gap-1.5 overflow-y-auto overscroll-contain px-2.5 pb-4 [overflow-anchor:none] min-[420px]:grid-cols-4 sm:grid-cols-5 sm:gap-1 sm:px-3.5 sm:pb-3",
               isMobile ? "min-h-0 flex-1" : "min-h-0 max-h-[min(50dvh,400px)] flex-1",
-              bookmarks && "pt-2.5 sm:grid-cols-4",
+              bookmarks && "pt-2.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-4",
               savedIds.length > 0 && "pb-20 sm:pb-20",
             )}
           >
@@ -1407,32 +1420,71 @@ function LibraryPalette({
           </div>
         )}
           {savedIds.length > 0 ? (
-            <SavedCollectionToolbar label={t.bookmarks.showControls(savedIds.length)} isMobile={isMobile}>
-              <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
-                <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
-              </button>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => void shareCopy.copy(createCollectionUrl(savedIds, paletteId))}
-                    aria-label={shareCopy.status === "copied" ? t.bookmarks.linkCopied : shareCopy.status === "error" ? t.bookmarks.copyFailed : t.bookmarks.share}
-                    className="flex size-8 items-center justify-center rounded-full outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white active:scale-[0.96]"
-                  >
-                    {shareCopy.status === "copied" ? <Check className="size-3.5 text-success" /> : <Link className="size-3.5" />}
+            <SavedCollectionToolbar
+              label={t.bookmarks.showControls(savedIds.length)}
+              isMobile={isMobile}
+              alwaysVisible={!bookmarks}
+              keepExpanded={showBookmarkPalette}
+            >
+                {!showBookmarkPalette ? (
+                  <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                    <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
                   </button>
-                </TooltipTrigger>
-                <TooltipContent><p>{shareCopy.status === "copied" ? t.bookmarks.linkCopied : shareCopy.status === "error" ? t.bookmarks.copyFailed : t.bookmarks.share}</p></TooltipContent>
-              </Tooltip>
-              <PackDownloadButton
-                stickers={savedStickers}
-                activeCategory="all"
-                searchQuery=""
-                paletteId={paletteId}
-                isMobile={isMobile}
-                savedCollection
-                onDownloaded={(fmt) => revealStarPrompt(fmt === "svg" ? "pack-svg" : "pack-png")}
-              />
+                ) : null}
+                {bookmarks ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <m.button
+                          type="button"
+                          layout={reduceMotion ? false : "position"}
+                          transition={reduceMotion ? { duration: 0 } : highlightSpring}
+                          aria-label={messages.detail.previewPaletteAriaLabel}
+                          aria-expanded={showBookmarkPalette}
+                          onClick={() => setShowBookmarkPalette((open) => !open)}
+                          className="flex size-8 shrink-0 items-center justify-center rounded-full outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white active:scale-[0.96] aria-expanded:bg-white/15"
+                        >
+                          {showBookmarkPalette ? <X className="size-3.5" /> : <Palette className="size-4" />}
+                        </m.button>
+                      </TooltipTrigger>
+                      <TooltipContent><p>{messages.detail.previewPaletteAriaLabel}</p></TooltipContent>
+                    </Tooltip>
+                ) : null}
+                {showBookmarkPalette ? (
+                  <m.div
+                    initial={reduceMotion ? false : { opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                  >
+                    <MiniPaletteBar
+                      paletteId={bookmarkPaletteId}
+                      onSelect={setBookmarkPalette}
+                      className="w-auto gap-0.5 bg-transparent p-0 pr-1 ring-0 [&_button]:size-6 [&_[data-ink]]:bg-linear-to-b [&_[data-ink]]:from-[#44423e] [&_[data-ink]]:to-[#161513] [&_[data-ink]]:ring-white/55 [&_[data-ink]]:shadow-[0_1px_2px_rgba(0,0,0,0.55)] max-[359px]:[&_button]:size-5.5"
+                    />
+                  </m.div>
+                ) : <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => void shareCopy.copy(createCollectionUrl(savedIds, bookmarkPaletteId))}
+                        aria-label={shareCopy.status === "copied" ? t.bookmarks.linkCopied : shareCopy.status === "error" ? t.bookmarks.copyFailed : t.bookmarks.share}
+                        className="flex size-8 items-center justify-center rounded-full outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white active:scale-[0.96]"
+                      >
+                        {shareCopy.status === "copied" ? <Check className="size-3.5 text-success" /> : <Link className="size-3.5" />}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>{shareCopy.status === "copied" ? t.bookmarks.linkCopied : shareCopy.status === "error" ? t.bookmarks.copyFailed : t.bookmarks.share}</p></TooltipContent>
+                  </Tooltip>
+                  <PackDownloadButton
+                    stickers={savedStickers}
+                    activeCategory="all"
+                    searchQuery=""
+                    paletteId={bookmarkPaletteId}
+                    isMobile={isMobile}
+                    savedCollection
+                    onDownloaded={(fmt) => revealStarPrompt(fmt === "svg" ? "pack-svg" : "pack-png")}
+                  />
+                </>}
             </SavedCollectionToolbar>
           ) : null}
       </div>
@@ -1774,11 +1826,10 @@ function StickerDetailView({
     selectedStickerMeta,
     selectedSticker,
     searchQuery: librarySearchQuery,
-    bookmarkSearchQuery,
     selectedSize,
     selectedRotation,
   } = useTrazoOverlayState();
-  const searchQuery = detailFromBookmarks ? bookmarkSearchQuery : librarySearchQuery;
+  const searchQuery = detailFromBookmarks ? "" : librarySearchQuery;
   const [paletteOverrides, setPaletteOverrides] = useState<
     Partial<Record<string, PaletteId>>
   >({});
@@ -2665,8 +2716,8 @@ function OverlayBody({
     if (!body) return;
     if (document.activeElement === document.body || body.contains(document.activeElement)) {
       const current = body.querySelector<HTMLElement>(`[data-trazo-overlay-view="${overlayView}"]:not([inert])`);
-      const input = !isMobile && current?.querySelector<HTMLElement>('[role="combobox"]');
-      (input || current)?.focus({ preventScroll: true });
+      const gridControl = !isMobile && current?.querySelector<HTMLElement>('[role="combobox"], [role="listbox"][tabindex="0"]');
+      (gridControl || current)?.focus({ preventScroll: true });
     }
   }, [bodyRef, isMobile, overlayOpen, overlayView]);
 

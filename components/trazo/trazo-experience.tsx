@@ -17,7 +17,7 @@ import { findStickerMeta, trazoCatalogMeta } from "trazo/meta";
 import { CANVAS_WORLD, findCanvasPlacement } from "@/config/canvas";
 import { type PaletteId } from "@/config/palette";
 import { playLocateShakeSound, playStickerResetSound } from "@/lib/sound";
-import { addSavedStickers, BOOKMARKS_PATH, readSharedCollection } from "@/lib/use-saved-stickers";
+import { addSavedStickers, BOOKMARKS_PATH, readSharedCollection, setBookmarkPalette } from "@/lib/use-saved-stickers";
 import {
   loadStickerById,
   useStickerDef,
@@ -217,7 +217,6 @@ export interface TrazoActionsValue {
   setOverlayOpen: (open: boolean) => void;
   setActiveCategory: (category: CategoryFilter) => void;
   setSearchQuery: (query: string) => void;
-  setBookmarkSearchQuery: (query: string) => void;
   setSelectedSize: (size: number) => void;
   setSelectedRotation: (rotation: number) => void;
   openLibraryGrid: () => void;
@@ -248,7 +247,6 @@ export interface TrazoOverlayStateValue {
   selectedSticker: StickerDef | undefined;
   activeCategory: CategoryFilter;
   searchQuery: string;
-  bookmarkSearchQuery: string;
   selectedSize: number;
   selectedRotation: number;
 }
@@ -269,7 +267,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   const overlayRef = useRef(overlay);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [bookmarkSearchQuery, setBookmarkSearchQuery] = useState("");
   const [selectedSize, setSelectedSize] = useState<number>(48);
   const [selectedRotation, setSelectedRotation] = useState<number>(0);
   const [locatedSticker, setLocatedSticker] = useState<LocateTarget | null>(null);
@@ -340,8 +337,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       const collection = readSharedCollection(window.location.hash);
       if (!collection || collection.ids.length === 0) return;
       addSavedStickers(collection.ids);
-      setBookmarkSearchQuery("");
-      if (collection.paletteId) setPaletteId(collection.paletteId);
+      if (collection.paletteId) setBookmarkPalette(collection.paletteId);
       // Consume the import so refresh/back cannot restore a bookmark the user removes.
       applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, BOOKMARKS_PATH, { replace: true });
     }
@@ -485,7 +481,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       setOverlayOpen,
       setActiveCategory,
       setSearchQuery,
-      setBookmarkSearchQuery,
       setSelectedSize,
       setSelectedRotation,
       openLibraryGrid,
@@ -540,7 +535,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       selectedSticker,
       activeCategory,
       searchQuery,
-      bookmarkSearchQuery,
       selectedSize,
       selectedRotation,
     }),
@@ -552,7 +546,6 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       selectedSticker,
       activeCategory,
       searchQuery,
-      bookmarkSearchQuery,
       selectedSize,
       selectedRotation,
     ],
