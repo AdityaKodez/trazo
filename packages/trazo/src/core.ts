@@ -1,4 +1,5 @@
 export type StickerCategory =
+  | "retro-tech"
   | "ocean"
   | "arrows"
   | "nature"

@@ -10,6 +10,14 @@ export {
 
 import type { StickerDef } from "./core";
 import {
+  retroTechStickers,
+  crtMonitorDef,
+  mechanicalKeyboardDef,
+  wiredMouseDef,
+  floppyDiskDef,
+  instantCameraDef,
+} from "./catalog/retro-tech";
+import {
   oceanStickers,
   babySquidDef,
   conchShellDef,
@@ -42,6 +50,7 @@ import {
   skyCoilDef,
   wavyUnderlineDef,
   paperPlaneDef,
+  dottedTrailDef,
 } from "./catalog/arrows";
 import {
   natureStickers,
@@ -57,6 +66,11 @@ import {
   earthDef,
   mushroomDef,
   sleepyFoxDef,
+  pottedCactusDef,
+  monsteraLeafDef,
+  snailDef,
+  butterflyDef,
+  crescentMoonDef,
 } from "./catalog/nature";
 import {
   heartsStickers,
@@ -91,6 +105,10 @@ import {
   rocketDef,
   speechBubbleDef,
   checkmarkDef,
+  tornMaskingTapeDef,
+  mapPinDef,
+  handDrawnXDef,
+  cornerBracketsDef,
 } from "./catalog/symbols";
 import {
   gamesStickers,
@@ -139,6 +157,13 @@ import {
   spiderManDef,
   stitchDef,
   woodyWinkDef,
+  snoopyDef,
+  pinguDef,
+  totoroDef,
+  perryThePlatypusDef,
+  gromitDef,
+  moominDef,
+  pinkCrocGoldStarDef,
 } from "./catalog/characters";
 import {
   schoolStickers,
@@ -165,9 +190,15 @@ import {
   pastryDef,
   icedCoffeeDef,
   glazedDonutDef,
+  ramenBowlDef,
+  onigiriDef,
+  strawberryDef,
+  friedEggDef,
+  softServeConeDef,
 } from "./catalog/food";
 
 export {
+  retroTechStickers,
   oceanStickers,
   arrowsStickers,
   natureStickers,
@@ -252,6 +283,13 @@ export {
   stitchDef,
   littleGreenAlienDef,
   woodyWinkDef,
+  snoopyDef,
+  pinguDef,
+  totoroDef,
+  perryThePlatypusDef,
+  gromitDef,
+  moominDef,
+  pinkCrocGoldStarDef,
   earthDef,
   yellowPencilDef,
   blueCrayonDef,
@@ -303,6 +341,26 @@ export {
   footballDef,
   cricketStumpsDef,
   tableTennisDef,
+  crtMonitorDef,
+  mechanicalKeyboardDef,
+  wiredMouseDef,
+  floppyDiskDef,
+  instantCameraDef,
+  ramenBowlDef,
+  onigiriDef,
+  strawberryDef,
+  friedEggDef,
+  softServeConeDef,
+  pottedCactusDef,
+  monsteraLeafDef,
+  snailDef,
+  butterflyDef,
+  crescentMoonDef,
+  tornMaskingTapeDef,
+  mapPinDef,
+  handDrawnXDef,
+  dottedTrailDef,
+  cornerBracketsDef,
 };
 
 export const trazoCatalog: readonly StickerDef[] = [
@@ -376,6 +434,13 @@ export const trazoCatalog: readonly StickerDef[] = [
   stitchDef,
   littleGreenAlienDef,
   woodyWinkDef,
+  snoopyDef,
+  pinguDef,
+  totoroDef,
+  perryThePlatypusDef,
+  gromitDef,
+  moominDef,
+  pinkCrocGoldStarDef,
   earthDef,
   yellowPencilDef,
   blueCrayonDef,
@@ -417,6 +482,26 @@ export const trazoCatalog: readonly StickerDef[] = [
   chessKnightDef,
   ludoDieDef,
   ...sportsStickers,
+  crtMonitorDef,
+  mechanicalKeyboardDef,
+  wiredMouseDef,
+  floppyDiskDef,
+  instantCameraDef,
+  ramenBowlDef,
+  onigiriDef,
+  strawberryDef,
+  friedEggDef,
+  softServeConeDef,
+  pottedCactusDef,
+  monsteraLeafDef,
+  snailDef,
+  butterflyDef,
+  crescentMoonDef,
+  tornMaskingTapeDef,
+  mapPinDef,
+  handDrawnXDef,
+  dottedTrailDef,
+  cornerBracketsDef,
 ];
 
 const stickerById = new Map<string, StickerDef>(

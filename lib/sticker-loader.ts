@@ -4,6 +4,7 @@ import type { StickerCategory, StickerDef } from "trazo/core";
 import { findStickerMeta } from "trazo/meta";
 
 const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef[]>> = {
+  "retro-tech": () => import("trazo/catalog/retro-tech").then((m) => m.retroTechStickers),
   sports: () => import("trazo/catalog/sports").then((m) => m.sportsStickers),
   music: () => import("trazo/catalog/music").then((m) => m.musicStickers),
   games: () => import("trazo/catalog/games").then((m) => m.gamesStickers),

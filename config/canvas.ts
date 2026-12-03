@@ -94,6 +94,12 @@ const zoneAnchors: readonly ZoneAnchor[] = [
     x: 875,
     y: 905,
   },
+  {
+    id: "retro-tech",
+    label: "Retro tech",
+    x: 980,
+    y: -967,
+  },
 ] as const;
 
 export const canvasZones: readonly ZoneAnchor[] = zoneAnchors.map((zone) => ({
@@ -684,7 +690,7 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
 
   // ---------------------------------------------------------------------------
-  // SOUTH-WEST QUADRANT: Characters (5 stickers)
+  // SOUTH-WEST QUADRANT: Characters (12 stickers)
   // ---------------------------------------------------------------------------
   {
     id: "spider-man",
@@ -720,6 +726,55 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     y: 576,
     size: 118,
     rotate: -5,
+  },
+  {
+    id: "snoopy",
+    x: -1123,
+    y: 542,
+    size: 104,
+    rotate: -7,
+  },
+  {
+    id: "pingu",
+    x: -1325,
+    y: 877,
+    size: 96,
+    rotate: 8,
+  },
+  {
+    id: "totoro",
+    x: -777,
+    y: 673,
+    size: 118,
+    rotate: -4,
+  },
+  {
+    id: "perry-the-platypus",
+    x: -1363,
+    y: 694,
+    size: 103,
+    rotate: -7,
+  },
+  {
+    id: "gromit",
+    x: -995,
+    y: 582,
+    size: 94,
+    rotate: 4,
+  },
+  {
+    id: "moomin",
+    x: -1120,
+    y: 908,
+    size: 98,
+    rotate: -4,
+  },
+  {
+    id: "pink-croc-gold-star",
+    x: -920,
+    y: 926,
+    size: 104,
+    rotate: 5,
   },
 
   // ---------------------------------------------------------------------------
@@ -1018,6 +1073,31 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
     size: 98,
     rotate: 4,
   },
+  // FAR NORTHEAST: Retro Tech
+  { id: "crt-monitor", x: 947, y: -1080, size: 116, rotate: -5 },
+  { id: "mechanical-keyboard", x: 1120, y: -1102, size: 108, rotate: 5 },
+  { id: "wired-mouse", x: 1260, y: -1035, size: 90, rotate: 8 },
+  { id: "floppy-disk", x: 752, y: -1070, size: 87, rotate: -8 },
+  { id: "instant-camera", x: 586, y: -1038, size: 100, rotate: 5 },
+  // NORTHWEST: Food & snacks
+  { id: "ramen-bowl", x: -1288, y: -1031, size: 112, rotate: -5 },
+  { id: "onigiri", x: -1105, y: -1048, size: 92, rotate: 6 },
+  { id: "strawberry", x: -932, y: -1018, size: 83, rotate: -9 },
+  { id: "fried-egg", x: -752, y: -1038, size: 88, rotate: 6 },
+  { id: "soft-serve-cone", x: -966, y: -434, size: 98, rotate: -9 },
+  // NORTH: Nature & weather
+  { id: "potted-cactus", x: -510, y: -953, size: 102, rotate: -4 },
+  { id: "monstera-leaf", x: -494, y: -731, size: 89, rotate: -12 },
+  { id: "snail", x: -33, y: -822, size: 101, rotate: 3 },
+  { id: "butterfly", x: 390, y: -829, size: 90, rotate: 8 },
+  { id: "crescent-moon", x: 505, y: -597, size: 93, rotate: -6 },
+  // SOUTH: Symbols & marks
+  { id: "torn-masking-tape", x: -503, y: 833, size: 103, rotate: -8 },
+  { id: "map-pin", x: 176, y: 677, size: 89, rotate: 6 },
+  { id: "hand-drawn-x", x: -123, y: 744, size: 78, rotate: -6 },
+  { id: "corner-brackets", x: 502, y: 710, size: 91, rotate: 3 },
+  // WEST: Arrows & flow
+  { id: "dotted-trail", x: -1215, y: 204, size: 98, rotate: -6 },
 ] as const;
 
 export interface ResolvedCanvasStickerPlacement extends CanvasStickerPlacement {

@@ -74,17 +74,18 @@ const svg = toSvgString(heart, { size: 48, color: "#1f1e1b", title: "Heart cat" 
 - Search by `tags` or `name`, for example `trazoCatalog.filter((sticker) => sticker.tags.includes("cat"))`.
 - Ids by category:
   - `ocean` (16): `baby-squid`, `conch-shell`, `flapjack-octopus`, `seahorse`, `shrimp`, `starfish`, `sea-turtle`, `red-octopus`, `blue-minnow`, `red-crab`, `pearl-clam`, `pink-jellyfish`, `dolphin`, `scallop-shell`, `striped-fish`, `sea-bubble`
-  - `arrows` (12): `curly-arrow`, `spiral`, `square-spiral`, `loop-ribbon`, `zigzag-scribble`, `loop-arrow-orange`, `vertical-zigzag`, `down-arrow`, `peach-coil`, `sky-coil`, `wavy-underline`, `paper-plane`
-  - `symbols` (14): `diamond`, `anger-mark`, `triangle`, `circle-ring`, `asterisk`, `lightning-bolt`, `question-mark`, `exclamation-mark`, `diagonal-hatch`, `hashtag`, `trophy`, `rocket`, `speech-bubble`, `checkmark`
+  - `arrows` (13): `curly-arrow`, `spiral`, `square-spiral`, `loop-ribbon`, `zigzag-scribble`, `loop-arrow-orange`, `vertical-zigzag`, `down-arrow`, `peach-coil`, `sky-coil`, `wavy-underline`, `paper-plane`, `dotted-trail`
+  - `symbols` (18): `diamond`, `anger-mark`, `triangle`, `circle-ring`, `asterisk`, `lightning-bolt`, `question-mark`, `exclamation-mark`, `diagonal-hatch`, `hashtag`, `trophy`, `rocket`, `speech-bubble`, `checkmark`, `torn-masking-tape`, `map-pin`, `hand-drawn-x`, `corner-brackets`
   - `games` (8): `game-coin`, `game-coin-stack`, `game-mint-gem`, `game-xp-badge`, `game-reward-chest`, `game-coral-key`, `chess-knight`, `ludo-die`
   - `sports` (6): `badminton`, `cricket-bat`, `cricket-ball`, `football`, `cricket-stumps`, `table-tennis`
+  - `retro-tech` (5): `crt-monitor`, `mechanical-keyboard`, `wired-mouse`, `floppy-disk`, `instant-camera`
   - `music` (6): `headphones`, `cassette`, `vinyl-record`, `electric-guitar`, `microphone`, `music-notes`
   - `hearts` (14): `crown-rays`, `heart-burst`, `six-star`, `heart-chevron`, `solid-star`, `sparkle-four`, `sparkle-cross`, `bowtie-loop`, `triple-heart-swirl`, `double-hearts`, `star-outline`, `crosshair-burst`, `party-popper`, `crown`
-  - `nature` (12): `flower-red`, `puffy-cloud`, `flower-yellow`, `ocean-waves`, `sun-burst`, `splash-drops`, `triple-zigzag`, `spiky-grass`, `scalloped-wave`, `earth`, `mushroom`, `sleepy-fox`
+  - `nature` (17): `flower-red`, `puffy-cloud`, `flower-yellow`, `ocean-waves`, `sun-burst`, `splash-drops`, `triple-zigzag`, `spiky-grass`, `scalloped-wave`, `earth`, `mushroom`, `sleepy-fox`, `potted-cactus`, `monstera-leaf`, `snail`, `butterfly`, `crescent-moon`
   - `cats` (8): `heart-cat`, `daisy-cat`, `hugging-cats`, `flower-cat`, `bowtie-cat`, `stacked-cats`, `cheering-cat`, `heart-hug`
-  - `characters` (5): `pink-dino`, `spider-man`, `stitch`, `little-green-alien`, `woody-wink`
+  - `characters` (12): `pink-dino`, `spider-man`, `stitch`, `little-green-alien`, `woody-wink`, `snoopy`, `pingu`, `totoro`, `perry-the-platypus`, `gromit`, `moomin`, `pink-croc-gold-star`
   - `school` (13): `yellow-pencil`, `blue-crayon`, `crayon-box`, `highlighter`, `spiral-notebook`, `book-stack`, `open-book`, `school-backpack`, `school-eraser`, `wooden-ruler`, `craft-scissors`, `pencil-sharpener`, `tiny-paperclip`
-  - `food` (7): `pizza`, `burger`, `french-fries`, `sandwich`, `pastry`, `iced-coffee`, `glazed-donut`
+  - `food` (12): `pizza`, `burger`, `french-fries`, `sandwich`, `pastry`, `iced-coffee`, `glazed-donut`, `ramen-bowl`, `onigiri`, `strawberry`, `fried-egg`, `soft-serve-cone`
 
 ## Licensing note
 

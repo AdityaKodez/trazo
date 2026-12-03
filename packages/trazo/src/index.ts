@@ -9,6 +9,13 @@ export * from "./svg";
 
 import { createStickerComponent } from "./scribble";
 import {
+  crtMonitorDef,
+  mechanicalKeyboardDef,
+  wiredMouseDef,
+  floppyDiskDef,
+  instantCameraDef,
+} from "./catalog/retro-tech";
+import {
   babySquidDef,
   conchShellDef,
   flapjackOctopusDef,
@@ -39,6 +46,7 @@ import {
   skyCoilDef,
   wavyUnderlineDef,
   paperPlaneDef,
+  dottedTrailDef,
 } from "./catalog/arrows";
 import {
   flowerRedDef,
@@ -53,6 +61,11 @@ import {
   earthDef,
   mushroomDef,
   sleepyFoxDef,
+  pottedCactusDef,
+  monsteraLeafDef,
+  snailDef,
+  butterflyDef,
+  crescentMoonDef,
 } from "./catalog/nature";
 import {
   crownRaysDef,
@@ -85,6 +98,10 @@ import {
   rocketDef,
   speechBubbleDef,
   checkmarkDef,
+  tornMaskingTapeDef,
+  mapPinDef,
+  handDrawnXDef,
+  cornerBracketsDef,
 } from "./catalog/symbols";
 import {
   coinDef,
@@ -128,6 +145,13 @@ import {
   spiderManDef,
   stitchDef,
   woodyWinkDef,
+  snoopyDef,
+  pinguDef,
+  totoroDef,
+  perryThePlatypusDef,
+  gromitDef,
+  moominDef,
+  pinkCrocGoldStarDef,
 } from "./catalog/characters";
 import {
   yellowPencilDef,
@@ -152,6 +176,11 @@ import {
   pastryDef,
   icedCoffeeDef,
   glazedDonutDef,
+  ramenBowlDef,
+  onigiriDef,
+  strawberryDef,
+  friedEggDef,
+  softServeConeDef,
 } from "./catalog/food";
 
 export const BabySquid = /*#__PURE__*/ createStickerComponent(babySquidDef);
@@ -224,6 +253,13 @@ export const SpiderMan = /*#__PURE__*/ createStickerComponent(spiderManDef);
 export const Stitch = /*#__PURE__*/ createStickerComponent(stitchDef);
 export const LittleGreenAlien = /*#__PURE__*/ createStickerComponent(littleGreenAlienDef);
 export const WoodyWink = /*#__PURE__*/ createStickerComponent(woodyWinkDef);
+export const Snoopy = /*#__PURE__*/ createStickerComponent(snoopyDef);
+export const Pingu = /*#__PURE__*/ createStickerComponent(pinguDef);
+export const Totoro = /*#__PURE__*/ createStickerComponent(totoroDef);
+export const PerryThePlatypus = /*#__PURE__*/ createStickerComponent(perryThePlatypusDef);
+export const Gromit = /*#__PURE__*/ createStickerComponent(gromitDef);
+export const Moomin = /*#__PURE__*/ createStickerComponent(moominDef);
+export const PinkCrocGoldStar = /*#__PURE__*/ createStickerComponent(pinkCrocGoldStarDef);
 export const Earth = /*#__PURE__*/ createStickerComponent(earthDef);
 export const YellowPencil = /*#__PURE__*/ createStickerComponent(yellowPencilDef);
 export const BlueCrayon = /*#__PURE__*/ createStickerComponent(blueCrayonDef);
@@ -277,3 +313,23 @@ export const CricketBall = /*#__PURE__*/ createStickerComponent(cricketBallDef);
 export const Football = /*#__PURE__*/ createStickerComponent(footballDef);
 export const CricketStumps = /*#__PURE__*/ createStickerComponent(cricketStumpsDef);
 export const TableTennis = /*#__PURE__*/ createStickerComponent(tableTennisDef);
+export const CrtMonitor = /*#__PURE__*/ createStickerComponent(crtMonitorDef);
+export const MechanicalKeyboard = /*#__PURE__*/ createStickerComponent(mechanicalKeyboardDef);
+export const WiredMouse = /*#__PURE__*/ createStickerComponent(wiredMouseDef);
+export const FloppyDisk = /*#__PURE__*/ createStickerComponent(floppyDiskDef);
+export const InstantCamera = /*#__PURE__*/ createStickerComponent(instantCameraDef);
+export const RamenBowl = /*#__PURE__*/ createStickerComponent(ramenBowlDef);
+export const Onigiri = /*#__PURE__*/ createStickerComponent(onigiriDef);
+export const Strawberry = /*#__PURE__*/ createStickerComponent(strawberryDef);
+export const FriedEgg = /*#__PURE__*/ createStickerComponent(friedEggDef);
+export const SoftServeCone = /*#__PURE__*/ createStickerComponent(softServeConeDef);
+export const PottedCactus = /*#__PURE__*/ createStickerComponent(pottedCactusDef);
+export const MonsteraLeaf = /*#__PURE__*/ createStickerComponent(monsteraLeafDef);
+export const Snail = /*#__PURE__*/ createStickerComponent(snailDef);
+export const Butterfly = /*#__PURE__*/ createStickerComponent(butterflyDef);
+export const CrescentMoon = /*#__PURE__*/ createStickerComponent(crescentMoonDef);
+export const TornMaskingTape = /*#__PURE__*/ createStickerComponent(tornMaskingTapeDef);
+export const MapPin = /*#__PURE__*/ createStickerComponent(mapPinDef);
+export const HandDrawnX = /*#__PURE__*/ createStickerComponent(handDrawnXDef);
+export const DottedTrail = /*#__PURE__*/ createStickerComponent(dottedTrailDef);
+export const CornerBrackets = /*#__PURE__*/ createStickerComponent(cornerBracketsDef);

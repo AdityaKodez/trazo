@@ -119,6 +119,13 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   stitch: "スティッチ",
   "little-green-alien": "リトル・グリーン・メン",
   "woody-wink": "ウッディ",
+  snoopy: "スヌーピー",
+  pingu: "ピングー",
+  totoro: "トトロ",
+  "perry-the-platypus": "カモノハシペリー",
+  gromit: "グルミット",
+  moomin: "ムーミン",
+  "pink-croc-gold-star": "金の星を持ったピンクのワニ",
 
   // School (13)
   "yellow-pencil": "黄色いえんぴつ",
@@ -143,6 +150,27 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   pastry: "いちごケーキ",
   "iced-coffee": "アイスコーヒー",
   "glazed-donut": "ドーナツ",
+
+  "crt-monitor": "ブラウン管モニター",
+  "mechanical-keyboard": "メカニカルキーボード",
+  "wired-mouse": "有線マウス",
+  "floppy-disk": "フロッピーディスク",
+  "instant-camera": "インスタントカメラ",
+  "ramen-bowl": "ラーメン",
+  onigiri: "おにぎり",
+  strawberry: "いちご",
+  "fried-egg": "目玉焼き",
+  "soft-serve-cone": "ソフトクリーム",
+  "potted-cactus": "鉢植えのサボテン",
+  "monstera-leaf": "モンステラの葉",
+  snail: "かたつむり",
+  butterfly: "ちょうちょ",
+  "crescent-moon": "三日月",
+  "torn-masking-tape": "ちぎったマスキングテープ",
+  "map-pin": "地図のピン",
+  "hand-drawn-x": "手描きのバツ印",
+  "dotted-trail": "点線の軌跡",
+  "corner-brackets": "コーナーマーク",
 };
 
 export default jaStickerNames;

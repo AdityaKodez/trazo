@@ -21,6 +21,7 @@ import {
 } from "@/config/site";
 
 const CATEGORY_ORDER: readonly StickerCategory[] = [
+  "retro-tech",
   "sports",
   "music",
   "games",
@@ -36,6 +37,7 @@ const CATEGORY_ORDER: readonly StickerCategory[] = [
 ] as const;
 
 const CATEGORY_LABELS: Readonly<Record<StickerCategory, string>> = {
+  "retro-tech": "Retro Tech",
   sports: "Sports",
   music: "Music",
   games: "Games",
