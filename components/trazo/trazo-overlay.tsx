@@ -1145,7 +1145,7 @@ function LibraryPalette({
   }
 
   const searchRow = (
-    <div className="flex shrink-0 items-center gap-2.5 px-3 pb-1.5 pt-0.5 sm:px-3.5">
+    <div className="flex shrink-0 items-center gap-2 px-3 pb-1.5 pt-0.5 sm:gap-2.5 sm:px-3.5">
       <Search className="size-[18px] shrink-0 text-muted-foreground" />
       <input
         ref={inputRef}
@@ -1186,6 +1186,33 @@ function LibraryPalette({
           </m.button>
         ) : null}
       </AnimatePresence>
+      <button
+        type="button"
+        onClick={showBookmarks}
+        aria-label={
+          savedIds.length > 0
+            ? `${t.bookmarks.title} (${t.bookmarks.count(savedIds.length)})`
+            : t.bookmarks.title
+        }
+        className={cn(
+          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium outline-none micro-transition active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring sm:h-7",
+          savedIds.length > 0
+            ? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-inset ring-foreground/[0.08] hover:bg-background/90"
+            : "text-muted-foreground hover:bg-background/85 hover:text-foreground",
+        )}
+      >
+        {savedIds.length > 0 ? (
+          <BookmarkFilled className="size-3.5 shrink-0" />
+        ) : (
+          <Bookmark className="size-3.5 shrink-0" />
+        )}
+        <span className="whitespace-nowrap">{t.bookmarks.title}</span>
+        {savedIds.length > 0 ? (
+          <span className="font-mono text-[10.5px] leading-none tabular-nums text-muted-foreground">
+            {savedIds.length}
+          </span>
+        ) : null}
+      </button>
       <button
         type="button"
         onClick={() => setOverlayOpen(false)}
@@ -1428,9 +1455,15 @@ function LibraryPalette({
           {savedIds.length > 0 ? (
             <SavedCollectionToolbar>
                 {!showBookmarkPalette ? (
-                  <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
-                    <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
-                  </button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" onClick={showBookmarks} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium outline-none micro-transition hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white">
+                        <BookmarkFilled className="size-3 shrink-0 opacity-85" />
+                        <span className="whitespace-nowrap tabular-nums" aria-live="polite">{t.bookmarks.count(savedIds.length)}</span>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>{t.bookmarks.title}</p></TooltipContent>
+                  </Tooltip>
                 ) : null}
                 {bookmarks ? (
                     <Tooltip>
