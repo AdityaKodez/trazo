@@ -201,6 +201,136 @@ export const STICKER_SEARCH_KEYWORDS: Readonly<
 
 export { isStickerSearchKeyboardMash } from "./keyboard-mash";
 
+const WORD_SEPARATOR = /[\s\-_]/;
+const CJK_CHAR = /[\u3040-\u30ff\u3400-\u9fff]/;
+
+interface MatchTierWeights {
+  exact: number;
+  startsWithWord: number;
+  exactWord: number;
+  startsWith: number;
+  wordStartsWith: number;
+  cjkContains: number;
+  contains: number;
+}
+
+const NAME_WEIGHTS: MatchTierWeights = {
+  exact: 600,
+  startsWithWord: 570,
+  exactWord: 550,
+  startsWith: 520,
+  wordStartsWith: 500,
+  cjkContains: 500,
+  contains: 260,
+};
+
+const IDENTIFIER_WEIGHTS: MatchTierWeights = {
+  exact: 440,
+  startsWithWord: 430,
+  exactWord: 410,
+  startsWith: 395,
+  wordStartsWith: 380,
+  cjkContains: 380,
+  contains: 240,
+};
+
+const TAG_WEIGHTS: MatchTierWeights = {
+  exact: 350,
+  startsWithWord: 340,
+  exactWord: 330,
+  startsWith: 315,
+  wordStartsWith: 300,
+  cjkContains: 300,
+  contains: 200,
+};
+
+const CATEGORY_WEIGHTS: MatchTierWeights = {
+  exact: 150,
+  startsWithWord: 145,
+  exactWord: 140,
+  startsWith: 130,
+  wordStartsWith: 120,
+  cjkContains: 120,
+  contains: 100,
+};
+
+function scoreFieldMatch(
+  text: string | undefined,
+  normalizedQuery: string,
+  weights: MatchTierWeights,
+  isCjkQuery: boolean,
+): number {
+  if (!text) return 0;
+  const lower = text.toLowerCase();
+  if (lower === normalizedQuery) return weights.exact;
+
+  let best = 0;
+  let pos = lower.indexOf(normalizedQuery);
+  while (pos !== -1) {
+    const end = pos + normalizedQuery.length;
+    const isWordStart = pos === 0 || WORD_SEPARATOR.test(lower[pos - 1]);
+    const isWordEnd = end === lower.length || WORD_SEPARATOR.test(lower[end]);
+
+    let score = isCjkQuery ? weights.cjkContains : weights.contains;
+    if (pos === 0) {
+      score = isWordEnd ? weights.startsWithWord : weights.startsWith;
+    } else if (isWordStart) {
+      score = isWordEnd ? weights.exactWord : weights.wordStartsWith;
+    }
+
+    if (score > best) {
+      best = score;
+      if (best === weights.startsWithWord) break;
+    }
+    pos = lower.indexOf(normalizedQuery, pos + 1);
+  }
+
+  return best;
+}
+
+function scoreListMatch(
+  values: readonly string[] | undefined,
+  normalizedQuery: string,
+  weights: MatchTierWeights,
+  isCjkQuery: boolean,
+): number {
+  if (!values) return 0;
+  let best = 0;
+  for (const value of values) {
+    const score = scoreFieldMatch(value, normalizedQuery, weights, isCjkQuery);
+    if (score > best) {
+      best = score;
+      if (best === weights.exact) break;
+    }
+  }
+  return best;
+}
+
+/**
+ * Scores a normalized lowercase query against display names (en/zh-CN/ja),
+ * identifiers (id/componentName), tags/keywords, and category/aliases.
+ * Higher scores rank higher; 0 means no match.
+ */
+export function scoreStickerSearch(
+  item: StickerMeta,
+  normalizedQuery: string,
+): number {
+  if (!normalizedQuery) return 1;
+  const isCjkQuery = CJK_CHAR.test(normalizedQuery);
+
+  return Math.max(
+    scoreFieldMatch(item.name, normalizedQuery, NAME_WEIGHTS, isCjkQuery),
+    scoreFieldMatch(zhCNStickerNames[item.id], normalizedQuery, NAME_WEIGHTS, isCjkQuery),
+    scoreFieldMatch(jaStickerNames[item.id], normalizedQuery, NAME_WEIGHTS, isCjkQuery),
+    scoreFieldMatch(item.id, normalizedQuery, IDENTIFIER_WEIGHTS, isCjkQuery),
+    scoreFieldMatch(item.componentName, normalizedQuery, IDENTIFIER_WEIGHTS, isCjkQuery),
+    scoreListMatch(item.tags, normalizedQuery, TAG_WEIGHTS, isCjkQuery),
+    scoreListMatch(STICKER_SEARCH_KEYWORDS[item.id], normalizedQuery, TAG_WEIGHTS, isCjkQuery),
+    scoreFieldMatch(item.category, normalizedQuery, CATEGORY_WEIGHTS, isCjkQuery),
+    scoreListMatch(CATEGORY_SEARCH_ALIASES[item.category], normalizedQuery, CATEGORY_WEIGHTS, isCjkQuery),
+  );
+}
+
 /**
  * Matches a normalized lowercase query against English metadata AND Chinese/Japanese
  * display names, sticker aliases, and category aliases—independent of the active UI locale.
@@ -209,41 +339,5 @@ export function matchesStickerSearch(
   item: StickerMeta,
   normalizedQuery: string,
 ): boolean {
-  if (!normalizedQuery) return true;
-
-  if (
-    item.name.toLowerCase().includes(normalizedQuery) ||
-    item.id.toLowerCase().includes(normalizedQuery) ||
-    item.componentName.toLowerCase().includes(normalizedQuery) ||
-    item.category.toLowerCase().includes(normalizedQuery) ||
-    item.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery))
-  ) {
-    return true;
-  }
-
-  const zhName = zhCNStickerNames[item.id];
-  if (zhName?.toLowerCase().includes(normalizedQuery)) {
-    return true;
-  }
-
-  const jaName = jaStickerNames[item.id];
-  if (jaName?.toLowerCase().includes(normalizedQuery)) {
-    return true;
-  }
-
-  const keywords = STICKER_SEARCH_KEYWORDS[item.id];
-  if (keywords?.some((kw) => kw.toLowerCase().includes(normalizedQuery))) {
-    return true;
-  }
-
-  const categoryAliases = CATEGORY_SEARCH_ALIASES[item.category];
-  if (
-    categoryAliases?.some((alias) =>
-      alias.toLowerCase().includes(normalizedQuery),
-    )
-  ) {
-    return true;
-  }
-
-  return false;
+  return scoreStickerSearch(item, normalizedQuery) > 0;
 }

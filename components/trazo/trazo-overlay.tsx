@@ -104,7 +104,7 @@ import {
 import { getMessages } from "@/config/i18n/messages";
 import {
   isStickerSearchKeyboardMash,
-  matchesStickerSearch,
+  scoreStickerSearch,
 } from "@/config/i18n/sticker-search";
 import { getLocalizedStickerName } from "@/config/i18n/stickers";
 import {
@@ -992,20 +992,33 @@ function LibraryPalette({
     if (bookmarks) return { filteredStickers: savedStickers, canBroadenSearch: false };
 
     const q = searchQuery.trim().toLowerCase();
-    const matches = trazoCatalogMeta.filter((item) => {
-      if (activeCategory !== "all" && item.category !== activeCategory) {
-        return false;
+    if (!q) {
+      const matches =
+        activeCategory === "all"
+          ? trazoCatalogMeta
+          : trazoCatalogMeta.filter((item) => item.category === activeCategory);
+      return { filteredStickers: matches, canBroadenSearch: false };
+    }
+
+    const scored: { item: StickerMeta; score: number }[] = [];
+    let hasMatchInOtherCategory = false;
+    for (const item of trazoCatalogMeta) {
+      const score = scoreStickerSearch(item, q);
+      if (score === 0) continue;
+      if (activeCategory === "all" || item.category === activeCategory) {
+        scored.push({ item, score });
+      } else {
+        hasMatchInOtherCategory = true;
       }
-      if (!q) return true;
-      return matchesStickerSearch(item, q);
-    });
+    }
+    scored.sort((a, b) => b.score - a.score);
+
     return {
-      filteredStickers: matches,
+      filteredStickers: scored.map((entry) => entry.item),
       canBroadenSearch:
         activeCategory !== "all" &&
-        q.length > 0 &&
-        matches.length === 0 &&
-        trazoCatalogMeta.some((item) => matchesStickerSearch(item, q)),
+        scored.length === 0 &&
+        hasMatchInOtherCategory,
     };
   }, [activeCategory, bookmarks, searchQuery, savedStickers]);
   const hasResults = filteredStickers.length > 0;
