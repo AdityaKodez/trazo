@@ -114,6 +114,8 @@ export interface CanvasStickerPlacement {
   x: number;
   /** World Y coordinate relative to (0, 0) center. */
   y: number;
+  /** Optional mobile world Y coordinate for stickers framing the introduction. */
+  mobileY?: number;
   /** Rendered sticker pixel size on canvas. */
   size: number;
   /** Subtle rotation in degrees for a hand-placed sticker sheet feel. */
@@ -126,125 +128,129 @@ export interface CanvasStickerPlacement {
 
 const stickerPlacements: readonly CanvasStickerPlacement[] = [
   // ---------------------------------------------------------------------------
-  // INNER SHOWCASE RING AROUND HERO: 16 Multi-Layer Pastel Ocean & Sea Life SVGs
+  // OCEAN SHOWCASE: Larger silhouettes framing the introduction
   // ---------------------------------------------------------------------------
   {
     id: "baby-squid",
-    x: -360,
-    y: -245,
-    size: 98,
+    x: -185,
+    y: -268,
+    size: 88,
     rotate: -7,
     marginNote: "Click a sticker to customize",
-    noteSide: "top",
-  },
-  {
-    id: "conch-shell",
-    x: -175,
-    y: -340,
-    size: 88,
-    rotate: -5,
+    noteSide: "left",
   },
   {
     id: "flapjack-octopus",
-    x: 175,
-    y: -340,
-    size: 92,
+    x: 180,
+    y: -269,
+    size: 96,
     rotate: 6,
   },
   {
     id: "seahorse",
-    x: 370,
-    y: -235,
+    x: 365,
+    y: -199,
     size: 106,
     rotate: 7,
     marginNote: "Recolor from the dock below",
-    noteSide: "top",
+    noteSide: "left",
   },
   {
     id: "sea-turtle",
     x: -440,
-    y: -55,
-    size: 104,
+    y: -74,
+    size: 110,
     rotate: -6,
   },
   {
-    id: "shrimp",
-    x: -295,
-    y: -115,
-    size: 86,
-    rotate: 8,
-  },
-  {
-    id: "starfish",
-    x: 295,
-    y: -110,
-    size: 86,
-    rotate: -9,
-  },
-  {
-    id: "red-octopus",
-    x: 445,
-    y: -45,
-    size: 102,
-    rotate: 6,
-  },
-  {
     id: "red-crab",
-    x: -415,
-    y: 145,
+    x: -437,
+    y: 129,
     size: 106,
     rotate: -5,
   },
   {
-    id: "blue-minnow",
-    x: -275,
-    y: 75,
-    size: 82,
-    rotate: -8,
-  },
-  {
-    id: "sea-bubble",
-    x: 280,
-    y: 75,
-    size: 76,
-    rotate: 5,
-  },
-  {
     id: "pink-jellyfish",
-    x: 430,
-    y: 155,
-    size: 104,
+    x: 443,
+    y: 118,
+    size: 110,
     rotate: 7,
   },
   {
     id: "dolphin",
-    x: -285,
-    y: 285,
+    x: -358,
+    y: 238,
     size: 112,
     rotate: -6,
     marginNote: "Drag paper to explore",
-    noteSide: "bottom",
+    noteSide: "top",
   },
   {
     id: "pearl-clam",
-    x: -85,
-    y: 270,
-    size: 98,
+    x: -165,
+    y: 204,
+    mobileY: 274,
+    size: 104,
     rotate: 5,
   },
   {
+    id: "striped-fish",
+    x: 172,
+    y: 209,
+    mobileY: 290,
+    size: 106,
+    rotate: 6,
+  },
+
+  // OCEAN PERIMETER: Secondary pieces found while panning
+  {
+    id: "conch-shell",
+    x: -342,
+    y: -458,
+    size: 81,
+    rotate: -5,
+  },
+  {
+    id: "shrimp",
+    x: -627,
+    y: -415,
+    size: 78,
+    rotate: 8,
+  },
+  {
+    id: "starfish",
+    x: 654,
+    y: -378,
+    size: 80,
+    rotate: -9,
+  },
+  {
+    id: "sea-bubble",
+    x: 635,
+    y: 306,
+    size: 66,
+    rotate: 5,
+  },
+  {
+    id: "red-octopus",
+    x: 539,
+    y: 449,
+    size: 94,
+    rotate: 6,
+  },
+  {
     id: "scallop-shell",
-    x: 95,
-    y: 275,
-    size: 84,
+    x: 326,
+    y: 537,
+    size: 78,
     rotate: -7,
   },
   {
-    id: "striped-fish",
-    x: 295,
-    y: 285,
-    size: 102,
-    rotate: 6,
+    id: "blue-minnow",
+    x: -643,
+    y: 423,
+    size: 78,
+    rotate: -8,
   },
 
   // ---------------------------------------------------------------------------
@@ -253,21 +259,21 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   {
     id: "puffy-cloud",
     x: -210,
-    y: -520,
+    y: -572,
     size: 84,
     rotate: -6,
   },
   {
     id: "sun-burst",
     x: 0,
-    y: -525,
+    y: -580,
     size: 86,
     rotate: 8,
   },
   {
     id: "flower-yellow",
     x: 215,
-    y: -520,
+    y: -566,
     size: 78,
     rotate: 10,
   },
@@ -301,8 +307,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "scalloped-wave",
-    x: -595,
-    y: -690,
+    x: -636,
+    y: -553,
     size: 94,
     rotate: -4,
   },
@@ -340,22 +346,22 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   // ---------------------------------------------------------------------------
   {
     id: "curly-arrow",
-    x: -635,
-    y: -210,
+    x: -725,
+    y: -225,
     size: 92,
     rotate: 9,
   },
   {
     id: "spiral",
-    x: -645,
-    y: 45,
+    x: -742,
+    y: 50,
     size: 84,
     rotate: -8,
   },
   {
     id: "loop-arrow-orange",
-    x: -615,
-    y: 280,
+    x: -706,
+    y: 285,
     size: 88,
     rotate: -11,
   },
@@ -382,8 +388,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "down-arrow",
-    x: -910,
-    y: -520,
+    x: -1370,
+    y: -318,
     size: 86,
     rotate: 4,
   },
@@ -428,22 +434,22 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   // ---------------------------------------------------------------------------
   {
     id: "heart-burst",
-    x: 635,
-    y: -205,
+    x: 713,
+    y: -213,
     size: 92,
     rotate: -8,
   },
   {
     id: "sparkle-four",
-    x: 645,
-    y: 50,
+    x: 727,
+    y: 40,
     size: 84,
     rotate: 7,
   },
   {
     id: "double-hearts",
-    x: 615,
-    y: 285,
+    x: 734,
+    y: 270,
     size: 88,
     rotate: 10,
   },
@@ -530,22 +536,22 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   // ---------------------------------------------------------------------------
   {
     id: "lightning-bolt",
-    x: -205,
-    y: 485,
+    x: -276,
+    y: 543,
     size: 80,
     rotate: -9,
   },
   {
     id: "asterisk",
-    x: 0,
-    y: 495,
+    x: -550,
+    y: 985,
     size: 76,
     rotate: 11,
   },
   {
     id: "diamond",
-    x: 205,
-    y: 485,
+    x: 598,
+    y: 914,
     size: 78,
     rotate: 7,
   },
@@ -586,8 +592,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "triangle",
-    x: -630,
-    y: 675,
+    x: -713,
+    y: 950,
     size: 84,
     rotate: 8,
   },
@@ -840,8 +846,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "tiny-paperclip",
-    x: 825,
-    y: -620,
+    x: 1195,
+    y: -448,
     size: 82,
     rotate: -7,
   },
@@ -1011,8 +1017,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "electric-guitar",
-    x: -162,
-    y: -952,
+    x: -211,
+    y: -920,
     size: 102,
     rotate: -7,
   },
@@ -1025,8 +1031,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "music-notes",
-    x: 0,
-    y: -1033,
+    x: -322,
+    y: -1068,
     size: 82,
     rotate: -8,
   },
@@ -1047,8 +1053,8 @@ const stickerPlacements: readonly CanvasStickerPlacement[] = [
   },
   {
     id: "table-tennis",
-    x: 1040,
-    y: 985,
+    x: 1125,
+    y: 1015,
     size: 91,
     rotate: 5,
   },
@@ -1109,12 +1115,27 @@ export const canvasPlacements: readonly ResolvedCanvasStickerPlacement[] =
     ...placement,
     x: Math.round(placement.x * CANVAS_SPREAD),
     y: Math.round(placement.y * CANVAS_SPREAD),
+    mobileY:
+      placement.mobileY === undefined
+        ? undefined
+        : Math.round(placement.mobileY * CANVAS_SPREAD),
     category: findStickerMeta(placement.id)?.category ?? "ocean",
   }));
 
 const canvasPlacementById = new Map<string, ResolvedCanvasStickerPlacement>(
   canvasPlacements.map((item) => [item.id, item]),
 );
+
+export function clampCanvasStickerOffsetY(
+  placement: CanvasStickerPlacement,
+  offsetY: number,
+) {
+  // A saved drag offset must keep the sticker on the sheet at either breakpoint.
+  const mobileY = placement.mobileY ?? placement.y;
+  const min = -CANVAS_WORLD.halfHeight - Math.min(placement.y, mobileY);
+  const max = CANVAS_WORLD.halfHeight - Math.max(placement.y, mobileY);
+  return Math.min(Math.max(offsetY, min), max);
+}
 
 export function findCanvasPlacement(
   id: string,

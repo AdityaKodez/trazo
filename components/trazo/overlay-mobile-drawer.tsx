@@ -23,6 +23,7 @@ export interface OverlayMobileDrawerProps {
   initialLibrary?: boolean;
   firstPaint?: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   overlayView: OverlayView;
   renderBody: (slots: {
     Title: OverlaySlotComponent;
@@ -43,6 +44,7 @@ export function OverlayMobileDrawer({
   initialLibrary = false,
   firstPaint = false,
   onOpenChange,
+  onCloseAutoFocus,
   overlayView,
   renderBody,
 }: OverlayMobileDrawerProps) {
@@ -70,6 +72,7 @@ export function OverlayMobileDrawer({
       <DrawerContent
         skipOpenAnimation={skipOpenAnimation}
         onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={onCloseAutoFocus}
         className={className}
       >
         {body}

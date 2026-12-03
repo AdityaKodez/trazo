@@ -38,12 +38,14 @@ import {
   CANVAS_WORLD,
   canvasPlacements,
   canvasZones,
+  clampCanvasStickerOffsetY,
   type ResolvedCanvasStickerPlacement,
 } from "@/config/canvas";
 import {
   canvasPositionStyle,
   canvasStickerSizeStyle,
   getCanvasViewportLayout,
+  mobileCanvasLayout,
 } from "@/config/canvas-viewport";
 import { getMessages } from "@/config/i18n/messages";
 import { getLocalizedStickerName } from "@/config/i18n/stickers";
@@ -195,10 +197,10 @@ const CanvasStickerLabels = memo(function CanvasStickerLabels({
         {inspectAriaLabel}
       </span>
 
-      {/* Origin-aware springy hover / focus name pill (hidden while peeled) */}
+      {/* Origin-aware springy hover / focus / locate name pill (hidden while peeled) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-6 left-1/2 z-20 hidden -translate-x-1/2 translate-y-1.5 scale-95 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-[11px] font-medium text-background opacity-0 shadow-sm transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-data-[peeled=true]:opacity-0 sm:block"
+        className="pointer-events-none absolute -bottom-6 left-1/2 z-20 hidden -translate-x-1/2 translate-y-1.5 scale-95 whitespace-nowrap rounded-full bg-foreground px-2.5 py-0.5 text-[11px] font-medium text-background opacity-0 shadow-sm transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-data-[located=true]:translate-y-0 group-data-[located=true]:scale-100 group-data-[located=true]:opacity-100 group-data-[peeled=true]:opacity-0 sm:block"
       >
         {displayName}
       </span>
@@ -213,7 +215,7 @@ const CanvasStickerLabels = memo(function CanvasStickerLabels({
             placement.noteSide === "top" &&
               "-top-5 left-1/2 -translate-x-1/2",
             placement.noteSide === "bottom" &&
-              "-bottom-5 left-1/2 -translate-x-1/2 sm:group-hover:opacity-0",
+              "-bottom-5 left-1/2 -translate-x-1/2 sm:group-hover:opacity-0 sm:group-data-[located=true]:opacity-0",
             placement.noteSide === "left" &&
               "right-full mr-2 top-1/2 -translate-y-1/2",
             placement.noteSide === "right" &&
@@ -235,6 +237,7 @@ interface CanvasStickerProps {
   color: string | undefined;
   offset: StickerOffset | undefined;
   isShaking: boolean;
+  isHighlighted: boolean;
   isPeeled: boolean;
   isSettling: boolean;
   isResetting: boolean;
@@ -260,6 +263,7 @@ const CanvasSticker = memo(function CanvasSticker({
   color: stickerColor,
   offset,
   isShaking,
+  isHighlighted,
   isPeeled,
   isSettling,
   isResetting,
@@ -273,6 +277,10 @@ const CanvasSticker = memo(function CanvasSticker({
 
   const worldX = placement.x + (offset?.x ?? 0);
   const worldY = placement.y + (offset?.y ?? 0);
+  const mobileY =
+    placement.mobileY === undefined
+      ? undefined
+      : (placement.mobileY + (offset?.y ?? 0)) * mobileCanvasLayout.y;
   const radialDist = Math.hypot(placement.x, placement.y);
   const staggerDelayMs = Math.round(
     Math.min(420, (radialDist / 1150) * 340 + (index % 5) * 16),
@@ -296,7 +304,7 @@ const CanvasSticker = memo(function CanvasSticker({
     <div
       ref={outerRef}
       style={{
-        ...canvasPositionStyle(worldX, worldY),
+        ...canvasPositionStyle(worldX, worldY, mobileY),
         zIndex: wrapperZIndex,
       }}
       className={cn(
@@ -332,6 +340,8 @@ const CanvasSticker = memo(function CanvasSticker({
           <button
             ref={btnRef}
             type="button"
+            data-canvas-sticker-id={def.id}
+            data-located={isHighlighted ? "true" : undefined}
             data-peeled={isPeeled ? "true" : undefined}
             data-moved={isMoved ? "true" : undefined}
             aria-labelledby={labelId}
@@ -341,8 +351,25 @@ const CanvasSticker = memo(function CanvasSticker({
             onFocus={(event) => onFocusSticker(placement, event)}
             onClick={() => onClickSticker(def.id)}
             style={buttonStyle}
-            className="canvas-sticker-btn group relative flex items-center justify-center rounded-3xl p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-3"
+            className="canvas-sticker-btn group relative flex items-center justify-center rounded-full p-2 outline-none focus-visible:ring-2 focus-visible:ring-foreground/35 sm:p-3"
           >
+            {isHighlighted ? (
+              <svg
+                viewBox="0 0 120 120"
+                fill="none"
+                aria-hidden="true"
+                className="canvas-locate-sketch pointer-events-none absolute -inset-2 z-0 size-[calc(100%+1rem)] text-foreground/65"
+              >
+                <path
+                  d="M72 11C99 14 113 38 110 66C107 95 83 112 54 110C24 108 8 86 10 57C12 28 34 10 64 10C76 10 86 13 93 18"
+                  pathLength={100}
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : null}
             <Sticker
               def={def}
               size={placement.size}
@@ -397,6 +424,12 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
     id: string;
     seq: number;
   } | null>(null);
+  const [highlightedSticker, setHighlightedSticker] = useState<{
+    id: string;
+    seq: number;
+  } | null>(null);
+  const focusedLocateSeqRef = useRef(0);
+  const suppressFocusGlideRef = useRef(false);
   const stickerOffsetsRef = useRef(stickerOffsets);
 
   useEffect(() => {
@@ -551,7 +584,10 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       const placement = canvasPlacements[index];
       const offset = stickerOffsets[placement.id];
       const px = (placement.x + (offset?.x ?? 0)) * posScaleX;
-      const py = (placement.y + (offset?.y ?? 0)) * posScaleY;
+      const worldY = isMobileViewport
+        ? (placement.mobileY ?? placement.y)
+        : placement.y;
+      const py = (worldY + (offset?.y ?? 0)) * posScaleY;
       const dx = Math.abs(px - viewCenterX);
       const dy = Math.abs(py - viewCenterY);
 
@@ -679,32 +715,84 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
 
   useEffect(() => {
     if (cameraTarget.seq === 0) return;
-    glideCameraTo(cameraTarget.x * posScaleX, cameraTarget.y * posScaleY);
-  }, [cameraTarget, glideCameraTo, posScaleX, posScaleY]);
+    const y = isMobileViewport
+      ? (cameraTarget.mobileY ?? cameraTarget.y)
+      : cameraTarget.y;
+    glideCameraTo(cameraTarget.x * posScaleX, y * posScaleY);
+  }, [cameraTarget, glideCameraTo, isMobileViewport, posScaleX, posScaleY]);
 
   useEffect(() => {
     if (!locatedSticker) return;
 
     const delay = reduceMotion ? 0 : LOCATE_SHAKE_DELAY_MS;
-    const duration = reduceMotion ? 320 : 620;
+    const shakeDuration = reduceMotion ? 320 : 620;
+    const highlightDuration = reduceMotion ? 900 : 1450;
 
-    let clearTimer: number | undefined;
+    let clearShakeTimer: number | undefined;
+    let clearHighlightTimer: number | undefined;
     const startTimer = window.setTimeout(() => {
       setShakingSticker(locatedSticker);
-      clearTimer = window.setTimeout(() => {
+      setHighlightedSticker(locatedSticker);
+      clearShakeTimer = window.setTimeout(() => {
         setShakingSticker((current) =>
           current?.seq === locatedSticker.seq ? null : current,
         );
-      }, duration);
+      }, shakeDuration);
+      clearHighlightTimer = window.setTimeout(() => {
+        setHighlightedSticker((current) =>
+          current?.seq === locatedSticker.seq ? null : current,
+        );
+      }, highlightDuration);
     }, delay);
 
     return () => {
       window.clearTimeout(startTimer);
-      if (clearTimer !== undefined) {
-        window.clearTimeout(clearTimer);
+      if (clearShakeTimer !== undefined) {
+        window.clearTimeout(clearShakeTimer);
+      }
+      if (clearHighlightTimer !== undefined) {
+        window.clearTimeout(clearHighlightTimer);
       }
     };
   }, [locatedSticker, reduceMotion]);
+
+  useEffect(() => {
+    if (!locatedSticker) return;
+    if (focusedLocateSeqRef.current === locatedSticker.seq) return;
+
+    let cancelled = false;
+    let rafId: number | null = null;
+    let attempts = 0;
+
+    const tryFocus = () => {
+      if (cancelled) return;
+      const target = viewportRef.current?.querySelector<HTMLButtonElement>(
+        `button[data-canvas-sticker-id="${locatedSticker.id}"]`,
+      );
+      if (target) {
+        suppressFocusGlideRef.current = true;
+        target.focus({ preventScroll: true });
+        suppressFocusGlideRef.current = false;
+        if (document.activeElement === target) {
+          focusedLocateSeqRef.current = locatedSticker.seq;
+          return;
+        }
+      }
+      if (attempts < 24) {
+        attempts += 1;
+        rafId = window.requestAnimationFrame(tryFocus);
+      }
+    };
+
+    tryFocus();
+
+    return () => {
+      cancelled = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [locatedSticker, loaderVersion]);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
@@ -868,11 +956,15 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         viewportRef.current.scrollLeft = 0;
         viewportRef.current.scrollTop = 0;
       }
+      if (suppressFocusGlideRef.current) return;
       if (!event.currentTarget.matches(":focus-visible")) return;
 
       const offset = stickerOffsetsRef.current[placement.id];
       const scaledX = (placement.x + (offset?.x ?? 0)) * posScaleX;
-      const scaledY = (placement.y + (offset?.y ?? 0)) * posScaleY;
+      const worldY = isMobileViewport
+        ? (placement.mobileY ?? placement.y)
+        : placement.y;
+      const scaledY = (worldY + (offset?.y ?? 0)) * posScaleY;
       const screenOffsetX = scaledX + targetX.get();
       const screenOffsetY = scaledY + targetY.get();
       const safeHalfW = viewportSize.width * 0.36;
@@ -885,7 +977,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         glideCameraTo(-scaledX, -scaledY);
       }
     },
-    [glideCameraTo, posScaleX, posScaleY, targetX, targetY, viewportSize.height, viewportSize.width],
+    [glideCameraTo, isMobileViewport, posScaleX, posScaleY, targetX, targetY, viewportSize.height, viewportSize.width],
   );
 
   const handleStickerPointerDown = useCallback(
@@ -908,6 +1000,9 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       const existing = stickerOffsetsRef.current[placement.id];
       const startOffsetX = existing?.x ?? 0;
       const startOffsetY = existing?.y ?? 0;
+      const worldY = isMobileViewport
+        ? (placement.mobileY ?? placement.y)
+        : placement.y;
 
       const state = {
         id: placement.id,
@@ -981,7 +1076,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         state.paintFrame = null;
         if (state.outerEl) {
           const px = Math.round((placement.x + state.currentOffsetX) * posScaleX);
-          const py = Math.round((placement.y + state.currentOffsetY) * posScaleY);
+          const py = Math.round((worldY + state.currentOffsetY) * posScaleY);
           state.outerEl.style.setProperty("--canvas-drag-position", `${px}px, ${py}px`);
         }
         if (state.btnEl && !reduceMotion) {
@@ -1019,11 +1114,12 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         state.lastTime = now;
 
         const rawWorldX = state.placement.x + state.startOffsetX + dx / posScaleX;
-        const rawWorldY = state.placement.y + state.startOffsetY + dy / posScaleY;
         const clampedWorldX = clamp(rawWorldX, -CANVAS_WORLD.halfWidth, CANVAS_WORLD.halfWidth);
-        const clampedWorldY = clamp(rawWorldY, -CANVAS_WORLD.halfHeight, CANVAS_WORLD.halfHeight);
         state.currentOffsetX = clampedWorldX - state.placement.x;
-        state.currentOffsetY = clampedWorldY - state.placement.y;
+        state.currentOffsetY = clampCanvasStickerOffsetY(
+          placement,
+          state.startOffsetY + dy / posScaleY,
+        );
 
         if (state.paintFrame === null) {
           state.paintFrame = window.requestAnimationFrame(paintPosition);
@@ -1073,6 +1169,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       }
     },
     [
+      isMobileViewport,
       posScaleX,
       posScaleY,
       rawScale,
@@ -1097,6 +1194,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         viewportRef.current.scrollLeft = 0;
         viewportRef.current.scrollTop = 0;
       }
+      if (suppressFocusGlideRef.current) return;
       if (!event.currentTarget.matches(":focus-visible")) return;
 
       const scaledX = item.x * posScaleX;
@@ -1228,6 +1326,11 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
             locatedSticker !== null &&
             shakingSticker.seq === locatedSticker.seq &&
             shakingSticker.id === placement.id;
+          const isHighlighted =
+            highlightedSticker !== null &&
+            locatedSticker !== null &&
+            highlightedSticker.seq === locatedSticker.seq &&
+            highlightedSticker.id === placement.id;
           const isPeeled = draggingStickerId === placement.id;
           const isSettling = settlingSticker?.id === placement.id;
 
@@ -1241,6 +1344,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
               color={stickerColor}
               offset={stickerOffsets[placement.id]}
               isShaking={isShaking}
+              isHighlighted={isHighlighted}
               isPeeled={isPeeled}
               isSettling={isSettling}
               isResetting={isResettingStickers}

@@ -279,6 +279,16 @@ html[lang="ja"] {
     transform: rotate(var(--sticker-rot, 0deg)) scale(0.92) translateY(-1px);
   }
 
+  .canvas-locate-sketch {
+    animation: trazo-locate-sketch-fade 1500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .canvas-locate-sketch path {
+    stroke-dasharray: 104;
+    stroke-dashoffset: 104;
+    animation: trazo-locate-sketch-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .canvas-sticker-btn[data-peeled="true"],
   .canvas-sticker-btn[data-peeled="true"]:hover,
   .canvas-sticker-btn[data-peeled="true"]:active {
@@ -355,6 +365,12 @@ html[lang="ja"] {
       transform: rotate(var(--sticker-rot, 0deg));
       transition: none;
     }
+
+    .canvas-locate-sketch,
+    .canvas-locate-sketch path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
   }
 }
 
@@ -428,6 +444,30 @@ html[lang="ja"] {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes trazo-locate-sketch-draw {
+  from {
+    stroke-dashoffset: 104;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes trazo-locate-sketch-fade {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

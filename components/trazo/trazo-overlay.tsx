@@ -2811,8 +2811,21 @@ export const TrazoOverlay = memo(function TrazoOverlay({
   initialLibrary: boolean;
 }) {
   const { overlayOpen, overlayView } = useTrazoOverlayState();
+  const { locatedSticker } = useTrazoCanvasState();
   const { setOverlayOpen } = useTrazoActions();
   const layout = useOverlayLayout(initialLibrary);
+  const lastHandledLocateSeqRef = useRef(0);
+
+  const handleCloseAutoFocus = useCallback(
+    (event: Event) => {
+      if (!locatedSticker || locatedSticker.seq === lastHandledLocateSeqRef.current) {
+        return;
+      }
+      lastHandledLocateSeqRef.current = locatedSticker.seq;
+      event.preventDefault();
+    },
+    [locatedSticker],
+  );
 
   const renderMobileBody = useCallback(
     ({ Title, Description }: { Title: SlotComponent; Description: SlotComponent }) => (
@@ -2861,6 +2874,7 @@ export const TrazoOverlay = memo(function TrazoOverlay({
         initialLibrary={initialLibrary}
         firstPaint={layout === "first-paint"}
         onOpenChange={setOverlayOpen}
+        onCloseAutoFocus={handleCloseAutoFocus}
         overlayView={overlayView}
         renderBody={renderMobileBody}
       />
@@ -2876,6 +2890,7 @@ export const TrazoOverlay = memo(function TrazoOverlay({
           event.preventDefault();
           event.target.focus({ preventScroll: true });
         }}
+        onCloseAutoFocus={handleCloseAutoFocus}
         className={cn(
           overlayDialogClass,
           overlayView === "grid"

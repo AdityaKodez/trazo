@@ -14,7 +14,11 @@ import {
 } from "react";
 import type { StickerCategory, StickerDef, StickerMeta } from "trazo/core";
 import { findStickerMeta, trazoCatalogMeta } from "trazo/meta";
-import { CANVAS_WORLD, findCanvasPlacement } from "@/config/canvas";
+import {
+  CANVAS_WORLD,
+  clampCanvasStickerOffsetY,
+  findCanvasPlacement,
+} from "@/config/canvas";
 import { type PaletteId } from "@/config/palette";
 import { playLocateShakeSound, playStickerResetSound } from "@/lib/sound";
 import { addSavedStickers, BOOKMARKS_PATH, readSharedCollection, setBookmarkPalette } from "@/lib/use-saved-stickers";
@@ -64,9 +68,7 @@ function readStoredStickerOffsets(): StickerOffsetMap {
       const clampedX =
         clampWorldCoord(placement.x + candidate.x, CANVAS_WORLD.halfWidth) -
         placement.x;
-      const clampedY =
-        clampWorldCoord(placement.y + candidate.y, CANVAS_WORLD.halfHeight) -
-        placement.y;
+      const clampedY = clampCanvasStickerOffsetY(placement, candidate.y);
       if (Math.hypot(clampedX, clampedY) < 2) continue;
       const z =
         typeof candidate.z === "number" && Number.isFinite(candidate.z) && candidate.z > 0
@@ -204,6 +206,7 @@ function parseOverlayRoute(pathname: string): OverlayState {
 export interface CameraGlideTarget {
   x: number;
   y: number;
+  mobileY?: number;
   seq: number;
 }
 
@@ -410,6 +413,10 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       setCameraTarget({
         x: placement ? -(placement.x + (offset?.x ?? 0)) : 0,
         y: placement ? -(placement.y + (offset?.y ?? 0)) : 0,
+        mobileY:
+          placement?.mobileY === undefined
+            ? undefined
+            : -(placement.mobileY + (offset?.y ?? 0)),
         seq: seqRef.current,
       });
       playLocateShakeSound(prefersReducedMotion ? 0 : LOCATE_SHAKE_DELAY_MS);
@@ -434,9 +441,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
     const clampedX = Math.round(
       clampWorldCoord(placement.x + x, CANVAS_WORLD.halfWidth) - placement.x,
     );
-    const clampedY = Math.round(
-      clampWorldCoord(placement.y + y, CANVAS_WORLD.halfHeight) - placement.y,
-    );
+    const clampedY = Math.round(clampCanvasStickerOffsetY(placement, y));
 
     const prev = getStickerOffsetsSnapshot();
     if (Math.hypot(clampedX, clampedY) < 2) {
