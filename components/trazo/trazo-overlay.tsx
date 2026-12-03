@@ -140,7 +140,7 @@ import { cn } from "@/lib/utils";
 
 const SIZE_STEPS = [16, 24, 32, 48, 64, 80, 96, 112, 128] as const;
 type CodeTab = "react" | "vue" | "svelte" | "js";
-type StarPromptVerbKey = "svg" | "png" | "copied" | "pack-svg" | "pack-png";
+type StarPromptVerbKey = "svg" | "svg-copied" | "png" | "copied" | "pack-svg" | "pack-png";
 
 function resolveStarPromptVerb(
   key: StarPromptVerbKey | null,
@@ -149,6 +149,8 @@ function resolveStarPromptVerb(
   switch (key) {
     case "svg":
       return messages.detail.svgSavedVerb;
+    case "svg-copied":
+      return messages.detail.svgCopiedVerb;
     case "png":
       return messages.detail.pngSavedVerb;
     case "copied":
@@ -1839,6 +1841,7 @@ function StickerDetailView({
   const isSaved = savedIds.includes(selectedStickerMeta.id);
   const [codeTab, setCodeTab] = useState<CodeTab>("react");
   const codeCopy = useCopy({ sound: true });
+  const svgCopy = useCopy({ sound: true });
   const hexCopy = useCopy();
   const nameCopy = useCopy();
   const starPromptStatus = useStarPromptStatus();
@@ -1954,6 +1957,21 @@ function StickerDetailView({
     ].join("\n");
   }, [codeTab, concreteColor, rotation, size, selectedStickerMeta]);
 
+  async function handleCopySvg() {
+    if (!selectedSticker || svgCopy.isCoolingDown) return;
+    const svgMarkup = toSvgString(selectedSticker, {
+      size,
+      color: concreteColor,
+      rotate: rotation,
+      title: selectedSticker.name,
+    });
+    const copied = await svgCopy.copy(svgMarkup);
+    if (copied) {
+      recordStickerTaste(selectedSticker.id, "export");
+      revealStarPrompt("svg-copied");
+    }
+  }
+
   async function handleDownloadSvg() {
     if (!selectedSticker) return;
     const { downloadBlob } = await import("@/lib/sticker-export");
@@ -2019,7 +2037,7 @@ function StickerDetailView({
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{nameCopy.status === "copied" ? t.copiedTooltip : t.copyTooltip}</p>
+              <p>{nameCopy.status === "copied" ? t.copiedTooltip : t.copyNameTooltip}</p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -2170,32 +2188,92 @@ function StickerDetailView({
 
         {/* Usage */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between px-0.5">
-            <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground">
               <Code className="size-4" />
               {t.usageLabel}
             </span>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                disabled={!selectedSticker}
-                onClick={() => void handleDownloadSvg()}
-                aria-label={t.downloadSvgAriaLabel}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground micro-transition hover:bg-foreground/[0.08] active:scale-[0.96] disabled:opacity-50"
-              >
-                <Download className="size-3.5" />
-                SVG
-              </button>
-              <button
-                type="button"
-                disabled={!selectedSticker}
-                onClick={() => void handleDownloadPng()}
-                aria-label={t.downloadPngAriaLabel}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground micro-transition hover:bg-foreground/[0.08] active:scale-[0.96] disabled:opacity-50"
-              >
-                <ImageDown className="size-3.5" />
-                PNG
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={!selectedSticker}
+                    onPointerEnter={preloadCopySound}
+                    onFocus={preloadCopySound}
+                    onClick={() => void handleCopySvg()}
+                    aria-disabled={svgCopy.isCoolingDown || undefined}
+                    aria-label={
+                      svgCopy.status === "copied"
+                        ? t.copiedSvgAriaLabel
+                        : t.copySvgAriaLabel
+                    }
+                    className={cn(
+                      "relative inline-flex h-8 items-center gap-1.5 overflow-hidden rounded-full bg-muted px-2.5 text-xs font-medium outline-none micro-transition focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:px-3",
+                      svgCopy.isCoolingDown
+                        ? "cursor-default text-background"
+                        : "text-foreground hover:bg-foreground/[0.08] active:scale-[0.96]",
+                    )}
+                  >
+                    <CopyCooldownFill
+                      active={svgCopy.isCoolingDown}
+                      triggerKey={svgCopy.copySeq}
+                    />
+                    <CopyStatusIcon
+                      status={svgCopy.status}
+                      triggerKey={svgCopy.copySeq}
+                      copiedClassName="text-background"
+                      className="z-10"
+                    />
+                    <span className="relative z-10 whitespace-nowrap">
+                      {t.copySvgButton}
+                    </span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    {svgCopy.status === "copied"
+                      ? t.copiedTooltip
+                      : svgCopy.status === "error"
+                        ? t.copyFailedTooltip
+                        : t.copySvgAriaLabel}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={!selectedSticker}
+                    onClick={() => void handleDownloadSvg()}
+                    aria-label={t.downloadSvgAriaLabel}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground outline-none micro-transition hover:bg-foreground/[0.08] active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:px-3"
+                  >
+                    <Download className="size-3.5" />
+                    SVG
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t.downloadSvgAriaLabel}</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={!selectedSticker}
+                    onClick={() => void handleDownloadPng()}
+                    aria-label={t.downloadPngAriaLabel}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground outline-none micro-transition hover:bg-foreground/[0.08] active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:px-3"
+                  >
+                    <ImageDown className="size-3.5" />
+                    PNG
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t.downloadPngAriaLabel}</p>
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
 

@@ -192,6 +192,7 @@ const ja: Messages = {
   detail: {
     backToLibrary: "ライブラリへ戻る",
     copyNameAriaLabel: (name) => `「${name}」をコピー`,
+    copyNameTooltip: "名前をコピー",
     locateOnCanvas: "キャンバス上で表示",
     close: "閉じる",
     srDescription: (name) =>
@@ -224,9 +225,13 @@ const ja: Messages = {
     copyTooltip: "コピー",
     copiedTooltip: "コピー済",
     copyFailedTooltip: "コピー失敗",
+    copySvgButton: "SVG コピー",
+    copySvgAriaLabel: "SVG をコピー",
+    copiedSvgAriaLabel: "SVG をコピーしました",
     downloadSvgAriaLabel: "SVG をダウンロード",
     downloadPngAriaLabel: "PNG をダウンロード",
     svgSavedVerb: "SVG を保存しました！",
+    svgCopiedVerb: "SVG をコピーしました！",
     pngSavedVerb: "PNG を保存しました！",
     copiedVerb: "コピーしました！",
     relatedLabel: "関連",

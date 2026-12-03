@@ -191,6 +191,7 @@ const zhCN: Messages = {
   detail: {
     backToLibrary: "返回贴纸库",
     copyNameAriaLabel: (name) => `复制「${name}」`,
+    copyNameTooltip: "复制名称",
     locateOnCanvas: "在画布中定位",
     close: "关闭",
     srDescription: (name) =>
@@ -223,9 +224,13 @@ const zhCN: Messages = {
     copyTooltip: "复制",
     copiedTooltip: "已复制",
     copyFailedTooltip: "复制失败",
+    copySvgButton: "复制 SVG",
+    copySvgAriaLabel: "复制 SVG",
+    copiedSvgAriaLabel: "已复制 SVG",
     downloadSvgAriaLabel: "下载 SVG",
     downloadPngAriaLabel: "下载 PNG",
     svgSavedVerb: "SVG 已保存！",
+    svgCopiedVerb: "SVG 已复制！",
     pngSavedVerb: "PNG 已保存！",
     copiedVerb: "已复制！",
     relatedLabel: "相关贴纸",

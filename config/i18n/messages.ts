@@ -137,6 +137,7 @@ export interface Messages {
   detail: {
     backToLibrary: string;
     copyNameAriaLabel: (name: string) => string;
+    copyNameTooltip: string;
     locateOnCanvas: string;
     close: string;
     srDescription: (name: string) => string;
@@ -168,9 +169,13 @@ export interface Messages {
     copyTooltip: string;
     copiedTooltip: string;
     copyFailedTooltip: string;
+    copySvgButton: string;
+    copySvgAriaLabel: string;
+    copiedSvgAriaLabel: string;
     downloadSvgAriaLabel: string;
     downloadPngAriaLabel: string;
     svgSavedVerb: string;
+    svgCopiedVerb: string;
     pngSavedVerb: string;
     copiedVerb: string;
     relatedLabel: string;
@@ -399,6 +404,7 @@ export const en: Messages = {
   detail: {
     backToLibrary: "Back to library",
     copyNameAriaLabel: (name) => `Copy ${name}`,
+    copyNameTooltip: "Copy name",
     locateOnCanvas: "Locate on canvas",
     close: "Close",
     srDescription: (name) =>
@@ -431,9 +437,13 @@ export const en: Messages = {
     copyTooltip: "Copy",
     copiedTooltip: "Copied",
     copyFailedTooltip: "Copy failed",
+    copySvgButton: "Copy SVG",
+    copySvgAriaLabel: "Copy SVG",
+    copiedSvgAriaLabel: "Copied SVG",
     downloadSvgAriaLabel: "Download SVG",
     downloadPngAriaLabel: "Download PNG",
     svgSavedVerb: "SVG saved!",
+    svgCopiedVerb: "SVG copied!",
     pngSavedVerb: "PNG saved!",
     copiedVerb: "Copied!",
     relatedLabel: "Related",
