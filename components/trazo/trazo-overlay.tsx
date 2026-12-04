@@ -1385,7 +1385,6 @@ function LibraryPalette({
                 onClick={() => {
                   setSearchQuery("");
                   setActiveCategory("all");
-                  backToGrid();
                 }}
                 className="mt-1 min-h-11 rounded-sm px-1 text-sm font-semibold text-foreground underline decoration-foreground/35 underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >

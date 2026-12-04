@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import type { StickerCategory, StickerDef, StickerMeta } from "trazo/core";
-import { findStickerMeta, trazoCatalogMeta } from "trazo/meta";
+import { findStickerMeta, STICKER_CATEGORY_COUNTS, trazoCatalogMeta } from "trazo/meta";
 import {
   CANVAS_WORLD,
   clampCanvasStickerOffsetY,
@@ -146,6 +146,8 @@ export type OverlayView = "grid" | "detail" | "skill" | "bookmarks";
 export type CategoryFilter = "all" | StickerCategory;
 
 export const AGENT_SKILL_PATH = "/library/skill";
+const LIBRARY_PATH = "/library";
+const CATEGORY_PARAM = "category";
 
 interface OverlayState {
   open: boolean;
@@ -157,6 +159,16 @@ const DEFAULT_STICKER_ID = "seahorse";
 
 function getBookmarkDetailOrigin() {
   return window.history.state?.trazoFromBookmarks === true;
+}
+
+function getLibraryCategory(): CategoryFilter {
+  const category: unknown = window.location.pathname === LIBRARY_PATH
+    ? new URLSearchParams(window.location.search).get(CATEGORY_PARAM)
+    : window.history.state?.trazoLibraryCategory;
+  if (typeof category === "string" && Object.hasOwn(STICKER_CATEGORY_COUNTS, category)) {
+    return category as StickerCategory;
+  }
+  return "all";
 }
 
 function subscribeToOverlayHistory(listener: () => void) {
@@ -268,7 +280,11 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   const [paletteId, setPaletteId] = useState<PaletteId>("mix");
   const [overlay, setOverlay] = useState<OverlayState>(() => parseOverlayRoute(pathname));
   const overlayRef = useRef(overlay);
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const activeCategory = useSyncExternalStore<CategoryFilter>(
+    subscribeToOverlayHistory,
+    getLibraryCategory,
+    () => "all",
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSize, setSelectedSize] = useState<number>(48);
   const [selectedRotation, setSelectedRotation] = useState<number>(0);
@@ -312,10 +328,13 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   ) => {
     overlayRef.current = next;
     setOverlay(next);
+    const currentPath = window.location.pathname + window.location.search + window.location.hash;
+    // Remember the tab while visiting a sticker or another overlay view.
+    const historyState = { trazoFromBookmarks: fromBookmarks, trazoLibraryCategory: getLibraryCategory() };
     if (replace) {
-      window.history.replaceState(null, "", path + window.location.search);
-    } else if (window.location.pathname !== path) {
-      window.history.pushState(fromBookmarks ? { trazoFromBookmarks: true } : null, "", path);
+      window.history.replaceState(historyState, "", path);
+    } else if (currentPath !== path) {
+      window.history.pushState(historyState, "", path);
     } else return;
     window.dispatchEvent(new Event("trazo:routechange"));
   }, []);
@@ -336,13 +355,15 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     function importCollection() {
       const pathname = window.location.pathname;
-      if (pathname !== "/library" && pathname !== BOOKMARKS_PATH) return;
+      if (pathname !== LIBRARY_PATH && pathname !== BOOKMARKS_PATH) return;
       const collection = readSharedCollection(window.location.hash);
       if (!collection || collection.ids.length === 0) return;
       addSavedStickers(collection.ids);
       if (collection.paletteId) setBookmarkPalette(collection.paletteId);
       // Consume the import so refresh/back cannot restore a bookmark the user removes.
-      applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, BOOKMARKS_PATH, { replace: true });
+      const url = new URL(BOOKMARKS_PATH + window.location.search, window.location.origin);
+      url.searchParams.delete(CATEGORY_PARAM);
+      applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, url.pathname + url.search, { replace: true });
     }
     importCollection();
     window.addEventListener("hashchange", importCollection);
@@ -357,9 +378,20 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
     applyOverlay({ ...overlayRef.current, open: false }, "/");
   }, [applyOverlay]);
 
-  const openLibraryGrid = useCallback(() => {
-    applyOverlay({ ...overlayRef.current, open: true, view: "grid" }, "/library");
+  const setActiveCategory = useCallback((category: CategoryFilter) => {
+    const currentUrl = new URL(window.location.href);
+    const url = currentUrl.pathname === LIBRARY_PATH ? currentUrl : new URL(LIBRARY_PATH, currentUrl);
+    if (category === "all") {
+      url.searchParams.delete(CATEGORY_PARAM);
+    } else {
+      url.searchParams.set(CATEGORY_PARAM, category);
+    }
+    applyOverlay({ ...overlayRef.current, open: true, view: "grid" }, url.pathname + url.search + url.hash);
   }, [applyOverlay]);
+
+  const openLibraryGrid = useCallback(() => {
+    setActiveCategory(getLibraryCategory());
+  }, [setActiveCategory]);
 
   const openBookmarks = useCallback(() => {
     applyOverlay({ ...overlayRef.current, open: true, view: "bookmarks" }, BOOKMARKS_PATH);
@@ -502,6 +534,7 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
     }),
     [
       setOverlayOpen,
+      setActiveCategory,
       openLibraryGrid,
       openBookmarks,
       openStickerDetail,
