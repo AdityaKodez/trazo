@@ -138,6 +138,12 @@ import {
   stackedCatsDef,
   cheeringCatDef,
   heartHugDef,
+  bananaCatDef,
+  bananaCatSunglassesDef,
+  flameCatDef,
+  popcornCatDef,
+  dumplingCatDef,
+  juiceBoxCatDef,
 } from "./catalog/cats";
 import {
   littleGreenAlienDef,
@@ -248,6 +254,12 @@ export const BowtieCat = /*#__PURE__*/ createStickerComponent(bowtieCatDef);
 export const StackedCats = /*#__PURE__*/ createStickerComponent(stackedCatsDef);
 export const CheeringCat = /*#__PURE__*/ createStickerComponent(cheeringCatDef);
 export const HeartHug = /*#__PURE__*/ createStickerComponent(heartHugDef);
+export const BananaCat = /*#__PURE__*/ createStickerComponent(bananaCatDef);
+export const BananaCatSunglasses = /*#__PURE__*/ createStickerComponent(bananaCatSunglassesDef);
+export const FlameCat = /*#__PURE__*/ createStickerComponent(flameCatDef);
+export const PopcornCat = /*#__PURE__*/ createStickerComponent(popcornCatDef);
+export const DumplingCat = /*#__PURE__*/ createStickerComponent(dumplingCatDef);
+export const JuiceBoxCat = /*#__PURE__*/ createStickerComponent(juiceBoxCatDef);
 export const PinkDino = /*#__PURE__*/ createStickerComponent(pinkDinoDef);
 export const SpiderMan = /*#__PURE__*/ createStickerComponent(spiderManDef);
 export const Stitch = /*#__PURE__*/ createStickerComponent(stitchDef);

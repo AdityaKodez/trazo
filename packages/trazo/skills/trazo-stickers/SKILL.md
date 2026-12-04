@@ -82,7 +82,7 @@ const svg = toSvgString(heart, { size: 48, color: "#1f1e1b", title: "Heart cat" 
   - `music` (6): `headphones`, `cassette`, `vinyl-record`, `electric-guitar`, `microphone`, `music-notes`
   - `hearts` (14): `crown-rays`, `heart-burst`, `six-star`, `heart-chevron`, `solid-star`, `sparkle-four`, `sparkle-cross`, `bowtie-loop`, `triple-heart-swirl`, `double-hearts`, `star-outline`, `crosshair-burst`, `party-popper`, `crown`
   - `nature` (17): `flower-red`, `puffy-cloud`, `flower-yellow`, `ocean-waves`, `sun-burst`, `splash-drops`, `triple-zigzag`, `spiky-grass`, `scalloped-wave`, `earth`, `mushroom`, `sleepy-fox`, `potted-cactus`, `monstera-leaf`, `snail`, `butterfly`, `crescent-moon`
-  - `cats` (8): `heart-cat`, `daisy-cat`, `hugging-cats`, `flower-cat`, `bowtie-cat`, `stacked-cats`, `cheering-cat`, `heart-hug`
+  - `cats` (14): `heart-cat`, `daisy-cat`, `hugging-cats`, `flower-cat`, `bowtie-cat`, `stacked-cats`, `cheering-cat`, `heart-hug`, `banana-cat`, `banana-cat-sunglasses`, `flame-cat`, `popcorn-cat`, `dumpling-cat`, `juice-box-cat`
   - `characters` (12): `pink-dino`, `spider-man`, `stitch`, `little-green-alien`, `woody-wink`, `snoopy`, `pingu`, `totoro`, `perry-the-platypus`, `gromit`, `moomin`, `pink-croc-gold-star`
   - `school` (13): `yellow-pencil`, `blue-crayon`, `crayon-box`, `highlighter`, `spiral-notebook`, `book-stack`, `open-book`, `school-backpack`, `school-eraser`, `wooden-ruler`, `craft-scissors`, `pencil-sharpener`, `tiny-paperclip`
   - `food` (12): `pizza`, `burger`, `french-fries`, `sandwich`, `pastry`, `iced-coffee`, `glazed-donut`, `ramen-bowl`, `onigiri`, `strawberry`, `fried-egg`, `soft-serve-cone`

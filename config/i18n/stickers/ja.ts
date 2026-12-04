@@ -112,6 +112,12 @@ const jaStickerNames: Readonly<Record<string, string>> = {
   "stacked-cats": "かさなる猫たち",
   "cheering-cat": "応援する猫",
   "heart-hug": "ハートハグ",
+  "banana-cat": "バナナ猫",
+  "banana-cat-sunglasses": "サングラスのバナナ猫",
+  "flame-cat": "炎の猫",
+  "popcorn-cat": "ポップコーン猫",
+  "dumpling-cat": "せいろの点心猫",
+  "juice-box-cat": "ジュースパック猫",
 
   // Characters (5)
   "pink-dino": "ピンクのワニ",

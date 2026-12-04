@@ -101,6 +101,7 @@ import {
   type CategoryFilter,
   type OverlayView,
 } from "@/components/trazo/trazo-experience";
+import { findCanvasPlacement } from "@/config/canvas";
 import { getMessages } from "@/config/i18n/messages";
 import {
   isStickerSearchKeyboardMash,
@@ -1544,9 +1545,11 @@ function LibraryPalette({
             <span className="flex items-center gap-1.5">
               <Kbd>↵</Kbd> {t.hintOpen}
             </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>{modKey} ↵</Kbd> {t.hintLocate}
-            </span>
+            {activeId && findCanvasPlacement(activeId) ? (
+              <span className="flex items-center gap-1.5">
+                <Kbd>{modKey} ↵</Kbd> {t.hintLocate}
+              </span>
+            ) : null}
           </div>
         )}
         <div
@@ -2105,15 +2108,17 @@ function StickerDetailView({
             </m.span>
           </AnimatePresence>
         </IconAction>
-        <IconAction
-          label={t.locateOnCanvas}
-          onClick={() => {
-            recordStickerTaste(selectedStickerMeta.id, "locate");
-            locateOnCanvas(selectedStickerMeta.id);
-          }}
-        >
-          <Compass className="size-4" />
-        </IconAction>
+        {findCanvasPlacement(selectedStickerMeta.id) ? (
+          <IconAction
+            label={t.locateOnCanvas}
+            onClick={() => {
+              recordStickerTaste(selectedStickerMeta.id, "locate");
+              locateOnCanvas(selectedStickerMeta.id);
+            }}
+          >
+            <Compass className="size-4" />
+          </IconAction>
+        ) : null}
         <IconAction label={t.close} onClick={() => setOverlayOpen(false)}>
           <X className="size-3.5" />
         </IconAction>

@@ -400,8 +400,10 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
 
   const locateOnCanvas = useCallback(
     (id: string) => {
-      void loadStickerById(id);
       const placement = findCanvasPlacement(id);
+      if (!placement) return;
+
+      void loadStickerById(id);
       const offset = getStickerOffsetsSnapshot()[id];
       const prefersReducedMotion =
         typeof window !== "undefined" &&
@@ -411,10 +413,10 @@ export function TrazoProvider({ children }: { children: ReactNode }) {
       seqRef.current += 1;
       setLocatedSticker({ id, seq: seqRef.current });
       setCameraTarget({
-        x: placement ? -(placement.x + (offset?.x ?? 0)) : 0,
-        y: placement ? -(placement.y + (offset?.y ?? 0)) : 0,
+        x: -(placement.x + (offset?.x ?? 0)),
+        y: -(placement.y + (offset?.y ?? 0)),
         mobileY:
-          placement?.mobileY === undefined
+          placement.mobileY === undefined
             ? undefined
             : -(placement.mobileY + (offset?.y ?? 0)),
         seq: seqRef.current,

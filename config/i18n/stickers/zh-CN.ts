@@ -112,6 +112,12 @@ const zhCNStickerNames: Readonly<Record<string, string>> = {
   "stacked-cats": "叠叠乐小猫",
   "cheering-cat": "加油欢呼猫",
   "heart-hug": "抱心小人",
+  "banana-cat": "香蕉猫",
+  "banana-cat-sunglasses": "戴墨镜的香蕉猫",
+  "flame-cat": "火焰猫",
+  "popcorn-cat": "爆米花猫",
+  "dumpling-cat": "蒸笼猫",
+  "juice-box-cat": "果汁盒猫",
 
   // Characters (5)
   "pink-dino": "粉色小鳄鱼",
