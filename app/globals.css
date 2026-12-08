@@ -134,6 +134,12 @@ html[lang="ja"] {
     transition-timing-function: var(--motion-ease-standard);
   }
 
+  .winter-canvas {
+    background-image:
+      radial-gradient(ellipse at top left, #e8f2fa 0%, transparent 44%),
+      radial-gradient(ellipse at bottom right, #e4f0f9 0%, transparent 47%);
+  }
+
   .paper-dot-grid {
     background-image: radial-gradient(
       color-mix(in oklab, var(--foreground) 13%, transparent) 1px,

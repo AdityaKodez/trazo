@@ -6,6 +6,7 @@ import zhCNStickerNames from "./stickers/zh-CN";
 export const CATEGORY_SEARCH_ALIASES: Readonly<
   Record<StickerCategory, readonly string[]>
 > = {
+  winter: ["冬日", "冬季", "寒冬", "雪天", "冬", "ふゆ", "雪景色"],
   ocean: ["海洋", "大海", "海", "海洋生物", "水下", "うみ", "海辺", "マリン"],
   arrows: ["箭头", "线条", "指引", "方向", "矢印", "やじるし", "ライン", "フロー"],
   nature: ["自然", "天气", "植物", "风景", "しぜん", "天気", "ネイチャー"],
@@ -25,6 +26,15 @@ export const CATEGORY_SEARCH_ALIASES: Readonly<
 export const STICKER_SEARCH_KEYWORDS: Readonly<
   Record<string, readonly string[]>
 > = {
+  snowman: ["堆雪人", "雪だるま", "ゆきだるま"],
+  snowflake: ["雪晶", "冰晶", "ゆきのけっしょう"],
+  "knitted-mitten": ["毛线手套", "ミトン", "手袋"],
+  "hot-cocoa": ["热巧克力", "ココア", "ホットチョコレート"],
+  "ice-skate": ["滑冰", "溜冰鞋", "アイススケート"],
+  "winter-robin": ["欧亚鸲", "ヨーロッパコマドリ"],
+  "bobble-hat": ["毛线帽", "针织帽", "ニット帽"],
+  "wooden-sled": ["滑雪橇", "雪橇", "そり遊び"],
+
   "crt-monitor": ["显示器", "显像管", "大屁股显示器", "ブラウン管", "ディスプレイ", "モニター"],
   "mechanical-keyboard": ["键盘", "键帽", "打字", "キーボード", "メカニカル", "キーキャップ"],
   "wired-mouse": ["鼠标", "有线鼠标", "マウス", "有線マウス"],

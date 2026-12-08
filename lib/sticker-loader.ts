@@ -1,14 +1,15 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { oceanStickers } from "trazo/catalog/ocean";
+import { winterStickers } from "trazo/catalog/winter";
 import type { StickerCategory, StickerDef } from "trazo/core";
 import { findStickerMeta } from "trazo/meta";
 
 const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef[]>> = {
+  winter: async () => winterStickers,
   "retro-tech": () => import("trazo/catalog/retro-tech").then((m) => m.retroTechStickers),
   sports: () => import("trazo/catalog/sports").then((m) => m.sportsStickers),
   music: () => import("trazo/catalog/music").then((m) => m.musicStickers),
   games: () => import("trazo/catalog/games").then((m) => m.gamesStickers),
-  ocean: async () => oceanStickers,
+  ocean: () => import("trazo/catalog/ocean").then((m) => m.oceanStickers),
   arrows: () => import("trazo/catalog/arrows").then((m) => m.arrowsStickers),
   nature: () => import("trazo/catalog/nature").then((m) => m.natureStickers),
   hearts: () => import("trazo/catalog/hearts").then((m) => m.heartsStickers),
@@ -19,11 +20,11 @@ const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef
   food: () => import("trazo/catalog/food").then((m) => m.foodStickers),
 };
 
-const oceanById = new Map<string, StickerDef>(
-  oceanStickers.map((item) => [item.id, item]),
+const initialById = new Map<string, StickerDef>(
+  winterStickers.map((item) => [item.id, item]),
 );
-const loadedById = new Map<string, StickerDef>(oceanById);
-const loadedCategories = new Set<StickerCategory>(["ocean"]);
+const loadedById = new Map(initialById);
+const loadedCategories = new Set<StickerCategory>(["winter"]);
 const inflightCategories = new Map<StickerCategory, Promise<readonly StickerDef[]>>();
 const listeners = new Set<() => void>();
 
@@ -128,7 +129,7 @@ export function useStickerDef(id: string | null | undefined): StickerDef | undef
   const def = useSyncExternalStore(
     subscribe,
     () => (id ? loadedById.get(id) : undefined),
-    () => (id ? oceanById.get(id) : undefined),
+    () => (id ? initialById.get(id) : undefined),
   );
 
   useEffect(() => {

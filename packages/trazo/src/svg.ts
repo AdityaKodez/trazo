@@ -9,6 +9,7 @@ export {
 } from "./core";
 
 import type { StickerDef } from "./core";
+import { winterStickers } from "./catalog/winter";
 import {
   retroTechStickers,
   crtMonitorDef,
@@ -204,6 +205,7 @@ import {
 } from "./catalog/food";
 
 export {
+  winterStickers,
   retroTechStickers,
   oceanStickers,
   arrowsStickers,
@@ -218,6 +220,16 @@ export {
   schoolStickers,
   foodStickers,
 };
+export {
+  snowmanDef,
+  snowflakeDef,
+  knittedMittenDef,
+  hotCocoaDef,
+  iceSkateDef,
+  winterRobinDef,
+  bobbleHatDef,
+  woodenSledDef,
+} from "./catalog/winter";
 export {
   babySquidDef,
   conchShellDef,
@@ -520,6 +532,7 @@ export const trazoCatalog: readonly StickerDef[] = [
   handDrawnXDef,
   dottedTrailDef,
   cornerBracketsDef,
+  ...winterStickers,
 ];
 
 const stickerById = new Map<string, StickerDef>(

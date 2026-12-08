@@ -15,6 +15,7 @@ const srcMetaPath = path.join(pkgDir, "src/catalog-meta.ts");
 
 function buildCatalogMetaSource(catalog) {
   const counts = {
+    winter: 0,
     "retro-tech": 0,
     sports: 0,
     music: 0,

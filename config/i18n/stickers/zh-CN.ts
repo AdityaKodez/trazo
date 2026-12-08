@@ -1,4 +1,13 @@
 const zhCNStickerNames: Readonly<Record<string, string>> = {
+  snowman: "雪人",
+  snowflake: "雪花",
+  "knitted-mitten": "针织连指手套",
+  "hot-cocoa": "热可可",
+  "ice-skate": "冰刀鞋",
+  "winter-robin": "冬日知更鸟",
+  "bobble-hat": "毛球针织帽",
+  "wooden-sled": "木雪橇",
+
   // Ocean (16)
   "baby-squid": "小鱿鱼",
   "conch-shell": "海螺",

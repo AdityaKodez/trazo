@@ -1,4 +1,13 @@
 const jaStickerNames: Readonly<Record<string, string>> = {
+  snowman: "雪だるま",
+  snowflake: "雪の結晶",
+  "knitted-mitten": "ニットのミトン",
+  "hot-cocoa": "ホットココア",
+  "ice-skate": "スケート靴",
+  "winter-robin": "コマドリ",
+  "bobble-hat": "ポンポン付きニット帽",
+  "wooden-sled": "木のそり",
+
   // Ocean (16)
   "baby-squid": "こいか",
   "conch-shell": "ほら貝",

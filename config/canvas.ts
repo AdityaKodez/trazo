@@ -8,6 +8,8 @@ export const CANVAS_WORLD = {
   halfHeight: 1440,
 } as const;
 
+export const CANVAS_SHOWCASE_CATEGORY = "winter" satisfies StickerCategory;
+
 /**
  * Radial spread applied to the authored coordinates. Keeps the hand-placed
  * sheet readable while giving the hero and each sticker cluster room to breathe.
@@ -23,10 +25,16 @@ export interface ZoneAnchor {
 
 const zoneAnchors: readonly ZoneAnchor[] = [
   {
+    id: CANVAS_SHOWCASE_CATEGORY,
+    label: "Winter stickers",
+    x: 0,
+    y: -255,
+  },
+  {
     id: "ocean",
     label: "Ocean & sea life",
     x: 0,
-    y: -255,
+    y: -552,
   },
   {
     id: "arrows",
@@ -128,81 +136,85 @@ export interface CanvasStickerPlacement {
 
 const stickerPlacements: readonly CanvasStickerPlacement[] = [
   // ---------------------------------------------------------------------------
-  // OCEAN SHOWCASE: Larger silhouettes framing the introduction
+  // WINTER SHOWCASE: Larger silhouettes framing the introduction
   // ---------------------------------------------------------------------------
   {
-    id: "baby-squid",
+    id: "snowman",
     x: -185,
-    y: -268,
-    size: 88,
+    y: -270,
+    mobileY: -284,
+    size: 111,
     rotate: -7,
     marginNote: "Click a sticker to customize",
     noteSide: "left",
   },
   {
-    id: "flapjack-octopus",
-    x: 180,
-    y: -269,
-    size: 96,
-    rotate: 6,
+    id: "snowflake",
+    x: 177,
+    y: -277,
+    mobileY: -290,
+    size: 89,
+    rotate: 13,
   },
   {
-    id: "seahorse",
+    id: "knitted-mitten",
     x: 365,
     y: -199,
-    size: 106,
-    rotate: 7,
+    size: 101,
+    rotate: 13,
     marginNote: "Recolor from the dock below",
-    noteSide: "left",
+    noteSide: "bottom",
   },
   {
-    id: "sea-turtle",
-    x: -440,
-    y: -74,
-    size: 110,
-    rotate: -6,
+    id: "bobble-hat",
+    x: -420,
+    y: -65,
+    size: 105,
+    rotate: -15,
   },
   {
-    id: "red-crab",
-    x: -437,
-    y: 129,
-    size: 106,
-    rotate: -5,
-  },
-  {
-    id: "pink-jellyfish",
-    x: 443,
-    y: 118,
-    size: 110,
-    rotate: 7,
-  },
-  {
-    id: "dolphin",
-    x: -358,
-    y: 238,
-    size: 112,
-    rotate: -6,
-    marginNote: "Drag paper to explore",
-    noteSide: "top",
-  },
-  {
-    id: "pearl-clam",
-    x: -165,
-    y: 204,
-    mobileY: 274,
-    size: 104,
+    id: "winter-robin",
+    x: -416,
+    y: 122,
+    size: 108,
     rotate: 5,
   },
   {
-    id: "striped-fish",
-    x: 172,
-    y: 209,
-    mobileY: 290,
-    size: 106,
-    rotate: 6,
+    id: "ice-skate",
+    x: 422,
+    y: 103,
+    size: 112,
+    rotate: -9,
+  },
+  {
+    id: "wooden-sled",
+    x: -168,
+    y: 224,
+    mobileY: 260,
+    size: 113,
+    rotate: -6,
+    marginNote: "Drag paper to explore",
+    noteSide: "left",
+  },
+  {
+    id: "hot-cocoa",
+    x: 180,
+    y: 219,
+    mobileY: 262,
+    size: 110,
+    rotate: 8,
   },
 
-  // OCEAN PERIMETER: Secondary pieces found while panning
+  // OCEAN: Upper and lower reaches of the canvas
+  { id: "baby-squid", x: -189, y: -430, mobileY: -578, size: 88, rotate: -7 },
+  { id: "flapjack-octopus", x: 155, y: -439, mobileY: -579, size: 96, rotate: 6 },
+  { id: "seahorse", x: 311, y: -452, size: 106, rotate: 7 },
+  { id: "sea-turtle", x: -370, y: -577, size: 110, rotate: -6 },
+  { id: "red-crab", x: -210, y: 443, mobileY: 565, size: 106, rotate: -5 },
+  { id: "pink-jellyfish", x: 372, y: 438, size: 110, rotate: 7 },
+  { id: "dolphin", x: -392, y: 410, size: 112, rotate: -6 },
+  { id: "pearl-clam", x: 0, y: 505, mobileY: 585, size: 104, rotate: 5 },
+  { id: "striped-fish", x: 198, y: 403, mobileY: 569, size: 106, rotate: 6 },
   {
     id: "conch-shell",
     x: -342,

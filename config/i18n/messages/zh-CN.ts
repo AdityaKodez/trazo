@@ -15,7 +15,7 @@ const zhCN: Messages = {
     sectionAriaLabel: "Trazo 简介",
     headline: "专为 Web 打造的手绘蜡笔贴纸。",
     description:
-      `${STICKER_COUNT} 款蜡笔质感矢量贴纸：海洋生物、可爱猫咪、箭头、星星、云朵与强调符号。支持实时换色、批量打包下载 SVG/PNG 或通过 npm 安装。`,
+      `${STICKER_COUNT} 款蜡笔质感矢量贴纸，涵盖冬日涂鸦、可爱猫咪、箭头和星星。支持实时换色、批量打包下载 SVG/PNG 或通过 npm 安装。`,
     npmDownloads: (count) =>
       `过去 7 天 npm 下载量 ${count.toLocaleString("zh-CN")}`,
     opensInNewTab: "（在新标签页中打开）",
@@ -62,6 +62,7 @@ const zhCN: Messages = {
     pink: "糖果粉",
   },
   categories: {
+    winter: "冬日",
     all: "全部",
     ocean: "海洋",
     arrows: "箭头",
@@ -86,6 +87,7 @@ const zhCN: Messages = {
     resetStickersAriaLabel: (count) => `将已移动的 ${count} 张贴纸恢复到原位`,
     resetStickersTooltip: "把移动过的贴纸放回原处",
     zoneLabels: {
+      winter: "冬日贴纸",
       ocean: "海洋生物",
       arrows: "箭头与线条",
       nature: "自然与天气",
@@ -101,9 +103,9 @@ const zhCN: Messages = {
       food: "美食与零食",
     },
     marginNotes: {
-      "baby-squid": "点击贴纸自定义样式",
-      seahorse: "用底部色板实时换色",
-      dolphin: "拖动画布探索更多",
+      snowman: "点击贴纸自定义样式",
+      "knitted-mitten": "用底部色板实时换色",
+      "wooden-sled": "拖动画布探索更多",
       "heart-cat": "手绘可爱猫咪",
       "spiral-notebook": "校园与书桌文具",
       burger: "美味零食系列",

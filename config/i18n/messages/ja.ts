@@ -15,7 +15,7 @@ const ja: Messages = {
     sectionAriaLabel: "Trazo について",
     headline: "手描きクレヨンステッカーを Web に。",
     description:
-      `海の生き物、かわいい猫、矢印、星、雲、アクセント記号など ${STICKER_COUNT} 種のクレヨン風 SVG ステッカー。リアルタイム配色、SVG/PNG 一括ダウンロード、npm 導入に対応。`,
+      `冬のイラスト、かわいい猫、矢印や星など ${STICKER_COUNT} 種のクレヨン風 SVG ステッカー。リアルタイム配色、SVG/PNG 一括ダウンロード、npm 導入に対応。`,
     npmDownloads: (count) =>
       `直近7日間の npm ダウンロード数：${count.toLocaleString("ja-JP")}`,
     opensInNewTab: "（新しいタブで開きます）",
@@ -62,6 +62,7 @@ const ja: Messages = {
     pink: "ピンク",
   },
   categories: {
+    winter: "冬",
     all: "すべて",
     ocean: "海",
     arrows: "矢印",
@@ -87,6 +88,7 @@ const ja: Messages = {
       `移動した ${count} 個のステッカーを元の位置に戻す`,
     resetStickersTooltip: "動かしたステッカーを元に戻す",
     zoneLabels: {
+      winter: "冬のステッカー",
       ocean: "海の生き物",
       arrows: "矢印とライン",
       nature: "自然と天気",
@@ -102,9 +104,9 @@ const ja: Messages = {
       food: "フード＆スナック",
     },
     marginNotes: {
-      "baby-squid": "クリックしてカスタマイズ",
-      seahorse: "下のドックから配色を変更",
-      dolphin: "ドラッグしてキャンバス探索",
+      snowman: "クリックしてカスタマイズ",
+      "knitted-mitten": "下のドックから配色を変更",
+      "wooden-sled": "ドラッグしてキャンバス探索",
       "heart-cat": "手描きのかわいい猫",
       "spiral-notebook": "スクール＆デスク小物",
       burger: "フード＆スナック",

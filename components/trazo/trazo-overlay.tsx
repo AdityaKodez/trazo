@@ -173,6 +173,7 @@ const CATEGORY_TABS: readonly {
   iconId: string;
 }[] = [
   { id: "all", iconId: "solid-star" },
+  { id: "winter", iconId: "snowflake" },
   { id: "retro-tech", iconId: "crt-monitor" },
   { id: "sports", iconId: "football" },
   { id: "music", iconId: "music-notes" },

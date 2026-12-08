@@ -155,7 +155,7 @@ interface OverlayState {
   stickerId: string;
 }
 
-const DEFAULT_STICKER_ID = "seahorse";
+const DEFAULT_STICKER_ID = "snowman";
 
 function getBookmarkDetailOrigin() {
   return window.history.state?.trazoFromBookmarks === true;

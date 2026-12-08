@@ -35,6 +35,7 @@ import {
   type StickerOffset,
 } from "@/components/trazo/trazo-experience";
 import {
+  CANVAS_SHOWCASE_CATEGORY,
   CANVAS_WORLD,
   canvasPlacements,
   canvasZones,
@@ -86,7 +87,7 @@ const DEFAULT_CANVAS_MESSAGES = getMessages("en").canvas;
 const FALLBACK_VIEWPORT_SIZE = { width: 1440, height: 900 };
 const INITIAL_CANVAS_PLACEMENTS = canvasPlacements
   .map((placement, index) => ({ placement, index }))
-  .filter(({ placement }) => placement.category === "ocean");
+  .filter(({ placement }) => placement.category === CANVAS_SHOWCASE_CATEGORY);
 
 // Silky weighted paper follow spring: responsive during drag, plush on settle
 const PAPER_FOLLOW_SPRING = {
@@ -551,7 +552,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   // separate immediately on-screen categories from outer-quadrant prefetches
   // so initial mount doesn't burst ~920 KB of off-screen category chunks.
   const { visiblePlacements, immediateCategories, deferredCategories } = useMemo(() => {
-    // Use the ocean ring until the browser reports real bounds. CSS already
+    // Use the showcase ring until the browser reports real bounds. CSS already
     // positions the ring at the correct breakpoint during SSR and hydration.
     if (!hasMeasuredViewport) {
       return {
@@ -1256,7 +1257,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         event.currentTarget.scrollTop = 0;
       }}
       className={cn(
-        "relative h-dvh w-screen overflow-hidden select-none bg-background touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "winter-canvas relative h-dvh w-screen overflow-hidden select-none bg-background touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -1340,7 +1341,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
               placement={placement}
               def={def}
               index={index}
-              isInitialRing={placement.category === "ocean"}
+              isInitialRing={placement.category === CANVAS_SHOWCASE_CATEGORY}
               color={stickerColor}
               offset={stickerOffsets[placement.id]}
               isShaking={isShaking}

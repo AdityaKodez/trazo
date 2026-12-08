@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { STICKER_COUNT } from "trazo/meta";
 
@@ -38,6 +38,8 @@ import {
 import { useLocale } from "@/lib/use-locale";
 import { useModKey } from "@/lib/use-mod-key";
 import { cn } from "@/lib/utils";
+
+import styles from "./bottom-dock.module.css";
 
 const MIX_GRADIENT =
   "conic-gradient(from 210deg, #ef4444, #f97316, #eab308, #16a34a, #38bdf8, #2563eb, #ec4899, #ef4444)";
@@ -368,9 +370,64 @@ function preloadTrazoOverlay() {
   void import("@/components/trazo/trazo-overlay").catch(console.error);
 }
 
+function ButtonFrost({ pulse }: { pulse: number }) {
+  const id = useId();
+  const capId = `${id}-cap`;
+  const clipId = `${id}-clip`;
+  const glintId = `${id}-glint`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={styles.frost}
+      viewBox="0 0 96 30"
+      fill="none"
+    >
+      <defs>
+        <path
+          id={capId}
+          d="M3 25.1c3.1-6.1 6.4-9.8 11.3-13 4.7-3.1 8.5-4 12.3-5C29.1 3.8 33 3 38 4.8c3.1-1.7 6.8-1.3 9.4.5 4.3-1.6 7.4-.4 10.9 1.5 3.4-.9 6.5-.4 9 2.2 5.7-.4 10.7 1.5 14.9 4.4C76 12.2 71 11.8 67 12c-2.9.8-5 2.1-7.4 1.3-4.3-.9-7.4 1.1-8.5 3.9-.8 1.7-1.6 1.2-2.5-.2-1.8-2.7-3.8-2.9-7.3-1.7-2.9.8-4.6.3-6.7-.4-3.5-1.3-6.2.5-7.7 3.5-1 2.2-2 2.9-3.3 1.3-1.9-2.2-4.3-1.8-7.3-.4C11.2 21.4 7.7 23.7 3 25.1Z"
+        />
+        <clipPath id={clipId}>
+          <use href={`#${capId}`} />
+        </clipPath>
+        <linearGradient id={glintId}>
+          <stop stopColor="#d2f3ff" stopOpacity="0" />
+          <stop offset=".37" stopColor="#d2f3ff" />
+          <stop offset=".55" stopColor="white" />
+          <stop offset=".72" stopColor="#93d7f8" />
+          <stop offset="1" stopColor="#93d7f8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <use href={`#${capId}`} transform="translate(0 1.2)" fill="#a5c8df" />
+      <use href={`#${capId}`} fill="#f1faff" stroke="#d2e7f3" strokeWidth=".75" />
+      <path d="M13 16.1c5-3.6 10-6 16-6.8m5.4.9c3.8-1.2 6.4-.3 8.8.2m13.2-.4c2.4-.5 5 .2 7.4.9" stroke="#cde5f3" strokeWidth="1.1" strokeLinecap="round" />
+      <g clipPath={`url(#${clipId})`}>
+        <path className={styles.hoverGlint} d="M0 0h23L10 30h-23Z" fill={`url(#${glintId})`} />
+        <path key={pulse} className={styles.pressGlint} d="M0 0h23L10 30h-23Z" fill={`url(#${glintId})`} />
+      </g>
+      <path className={styles.crystal} d="M86 7.3v9.4m-4-7 8 4.6m-8 0 8-4.6" stroke="#7eafce" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="93" cy="7.4" r="1.2" fill="#a9cfe6" />
+      <circle cx="19.5" cy="25.5" r="1.1" fill="#a9ccdf" />
+      <g
+        key={`spark-${pulse}`}
+        className={styles.spark}
+        fill="#f8fdff"
+        stroke="#70b7df"
+        strokeWidth=".8"
+      >
+        <path d="M86 2.2c.8 3.8 1.9 4.9 5.6 5.6-3.7.8-4.8 1.9-5.6 5.6-.7-3.7-1.9-4.8-5.6-5.6 3.7-.7 4.9-1.8 5.6-5.6Z" />
+        <path d="M93 12.8c.3 1.8.9 2.3 2.6 2.7-1.7.3-2.3.9-2.6 2.6-.4-1.7-.9-2.3-2.7-2.6 1.8-.4 2.3-.9 2.7-2.7Z" />
+      </g>
+    </svg>
+  );
+}
+
 export const BottomDock = memo(function BottomDock() {
   const { paletteId } = useTrazoCanvasState();
   const { centerCanvas, openLibraryGrid } = useTrazoActions();
+  const [frostPulse, setFrostPulse] = useState(0);
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
   const t = getMessages(locale).dock;
@@ -390,16 +447,21 @@ export const BottomDock = memo(function BottomDock() {
           <TooltipTrigger asChild>
             <button
               type="button"
-              onClick={centerCanvas}
+              onClick={() => {
+                centerCanvas();
+                if (!reduceMotion) setFrostPulse((pulse) => pulse + 1);
+              }}
               aria-label={t.centerCanvasAriaLabel}
               className={cn(
                 CHROME_LIGHT_BUTTON,
+                styles.frostedHome,
                 "group flex size-12 items-center justify-center sm:h-[52px] sm:w-auto sm:gap-1 sm:pl-3 sm:pr-4",
               )}
             >
+              <ButtonFrost pulse={frostPulse} />
               <TrazoMark
                 option={activeOption}
-                className="size-[30px] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-rotate-6 group-hover:scale-105 sm:size-8"
+                className="relative size-[30px] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105 sm:size-8"
               />
               <span className="hidden -translate-y-[0.5px] font-hand text-[20px] font-bold leading-none tracking-[-0.02em] text-foreground sm:inline">
                 trazo

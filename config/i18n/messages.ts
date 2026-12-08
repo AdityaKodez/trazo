@@ -227,7 +227,7 @@ export const en: Messages = {
     sectionAriaLabel: "Trazo introduction",
     headline: "Hand-drawn crayon stickers for the web.",
     description:
-      `${STICKER_COUNT} chunky wax-crayon sea creatures, cute cats, arrows, stars, clouds, and emphasis marks. Recolor live, download SVG/PNG packs, or install from npm.`,
+      `${STICKER_COUNT} chunky wax-crayon stickers, from winter doodles and cute cats to arrows and stars. Recolor live, download SVG/PNG packs, or install from npm.`,
     npmDownloads: (count) =>
       `${count.toLocaleString("en-US")} npm ${count === 1 ? "download" : "downloads"} in the last 7 days`,
     opensInNewTab: " (opens in a new tab)",
@@ -275,6 +275,7 @@ export const en: Messages = {
   },
   categories: {
     all: "All",
+    winter: "Winter",
     ocean: "Ocean",
     arrows: "Arrows",
     nature: "Nature",
@@ -299,6 +300,7 @@ export const en: Messages = {
       `Return ${count} moved ${count === 1 ? "sticker" : "stickers"} to original positions`,
     resetStickersTooltip: "Put moved stickers back",
     zoneLabels: {
+      winter: "Winter stickers",
       ocean: "Ocean & sea life",
       arrows: "Arrows & flow",
       nature: "Nature & weather",
@@ -314,9 +316,9 @@ export const en: Messages = {
       food: "Food & snacks",
     },
     marginNotes: {
-      "baby-squid": "Click a sticker to customize",
-      seahorse: "Recolor from the dock below",
-      dolphin: "Drag paper to explore",
+      snowman: "Click a sticker to customize",
+      "knitted-mitten": "Recolor from the dock below",
+      "wooden-sled": "Drag paper to explore",
       "heart-cat": "Cute hand-drawn cats",
       "spiral-notebook": "School & desk kit",
       burger: "Fresh food & snacks",

@@ -9,6 +9,16 @@ export * from "./svg";
 
 import { createStickerComponent } from "./scribble";
 import {
+  snowmanDef,
+  snowflakeDef,
+  knittedMittenDef,
+  hotCocoaDef,
+  iceSkateDef,
+  winterRobinDef,
+  bobbleHatDef,
+  woodenSledDef,
+} from "./catalog/winter";
+import {
   crtMonitorDef,
   mechanicalKeyboardDef,
   wiredMouseDef,
@@ -326,6 +336,14 @@ export const Football = /*#__PURE__*/ createStickerComponent(footballDef);
 export const CricketStumps = /*#__PURE__*/ createStickerComponent(cricketStumpsDef);
 export const TableTennis = /*#__PURE__*/ createStickerComponent(tableTennisDef);
 export const CrtMonitor = /*#__PURE__*/ createStickerComponent(crtMonitorDef);
+export const Snowman = /*#__PURE__*/ createStickerComponent(snowmanDef);
+export const Snowflake = /*#__PURE__*/ createStickerComponent(snowflakeDef);
+export const KnittedMitten = /*#__PURE__*/ createStickerComponent(knittedMittenDef);
+export const HotCocoa = /*#__PURE__*/ createStickerComponent(hotCocoaDef);
+export const IceSkate = /*#__PURE__*/ createStickerComponent(iceSkateDef);
+export const WinterRobin = /*#__PURE__*/ createStickerComponent(winterRobinDef);
+export const BobbleHat = /*#__PURE__*/ createStickerComponent(bobbleHatDef);
+export const WoodenSled = /*#__PURE__*/ createStickerComponent(woodenSledDef);
 export const MechanicalKeyboard = /*#__PURE__*/ createStickerComponent(mechanicalKeyboardDef);
 export const WiredMouse = /*#__PURE__*/ createStickerComponent(wiredMouseDef);
 export const FloppyDisk = /*#__PURE__*/ createStickerComponent(floppyDiskDef);
