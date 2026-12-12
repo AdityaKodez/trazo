@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { m, useReducedMotion } from "motion/react";
 
 import {
@@ -27,6 +27,10 @@ export function BackgroundPicker() {
   const storedBackgroundId = useCanvasBackground();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(() =>
+    Math.max(0, backgroundOptions.findIndex((item) => item.id === "default")),
+  );
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduceMotion = useReducedMotion();
   const backgroundId = mounted ? storedBackgroundId : "default";
   const active = findBackgroundOption(backgroundId);
@@ -35,8 +39,48 @@ export function BackgroundPicker() {
     setMounted(true);
   }, []);
 
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) {
+      const selectedIndex = backgroundOptions.findIndex((item) => item.id === backgroundId);
+      setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    }
+    setOpen(nextOpen);
+  }
+
+  function selectBackground(index: number) {
+    const option = backgroundOptions[index];
+    setFocusedIndex(index);
+    setCanvasBackground(option.id);
+  }
+
+  function handleListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const activeEl = document.activeElement;
+    const focusedDomIndex = optionRefs.current.findIndex((el) => el === activeEl);
+    const current =
+      focusedDomIndex >= 0
+        ? focusedDomIndex
+        : Math.max(0, backgroundOptions.findIndex((item) => item.id === backgroundId));
+    let nextIndex: number;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (current + 1) % backgroundOptions.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (current - 1 + backgroundOptions.length) % backgroundOptions.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = backgroundOptions.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    selectBackground(nextIndex);
+    optionRefs.current[nextIndex]?.focus();
+  }
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
@@ -75,21 +119,28 @@ export function BackgroundPicker() {
         <div className="px-1 pt-0.5 text-xs font-medium text-foreground">
           Background
         </div>
-        <div role="radiogroup" aria-label="Background color" className="grid grid-cols-4 gap-1.5">
-          {backgroundOptions.map((option) => {
+        <div
+          role="radiogroup"
+          aria-label="Background color"
+          onKeyDown={handleListKeyDown}
+          className="grid grid-cols-4 gap-1.5"
+        >
+          {backgroundOptions.map((option, index) => {
             const isSelected = option.id === backgroundId;
             return (
               <button
                 key={option.id}
+                ref={(node) => {
+                  optionRefs.current[index] = node;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
                 aria-label={option.label}
                 title={option.label}
-                onClick={() => {
-                  setCanvasBackground(option.id);
-                  setOpen(false);
-                }}
+                tabIndex={index === focusedIndex ? 0 : -1}
+                onFocus={() => setFocusedIndex(index)}
+                onClick={() => selectBackground(index)}
                 className="relative flex aspect-square items-center justify-center rounded-full outline-none micro-transition hover:scale-105 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSelected ? (
