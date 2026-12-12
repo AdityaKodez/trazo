@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import {
   BACKGROUND_STORAGE_KEY,
-  backgroundOptions,
+  findBackgroundOption,
   isBackgroundId,
   type BackgroundId,
 } from "@/config/background";
@@ -47,7 +47,7 @@ function subscribe(onStoreChange: () => void) {
 
 function applyBackgroundAttr(id: BackgroundId) {
   if (typeof document === "undefined") return;
-  const option = backgroundOptions.find((item) => item.id === id) ?? backgroundOptions[0];
+  const option = findBackgroundOption(id);
   if (id === "default") {
     delete document.documentElement.dataset.canvasBg;
     delete document.documentElement.dataset.canvasDark;

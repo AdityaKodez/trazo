@@ -17,14 +17,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { backgroundOptions, findBackgroundOption } from "@/config/background";
+import { backgroundOptions, findBackgroundOption, type BackgroundId } from "@/config/background";
+import { getMessages } from "@/config/i18n/messages";
 import { setCanvasBackground, useCanvasBackground } from "@/lib/use-canvas-background";
+import { useLocale } from "@/lib/use-locale";
 import { cn } from "@/lib/utils";
 
 const enterSpring = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
 
 export function BackgroundPicker() {
   const storedBackgroundId = useCanvasBackground();
+  const locale = useLocale();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(() =>
@@ -33,7 +36,9 @@ export function BackgroundPicker() {
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduceMotion = useReducedMotion();
   const backgroundId = mounted ? storedBackgroundId : "default";
+  const t = getMessages(locale);
   const active = findBackgroundOption(backgroundId);
+  const activeLabel = t.background[active.id as BackgroundId];
 
   useEffect(() => {
     setMounted(true);
@@ -47,10 +52,13 @@ export function BackgroundPicker() {
     setOpen(nextOpen);
   }
 
-  function selectBackground(index: number) {
+  function selectBackground(index: number, closePopover: boolean) {
     const option = backgroundOptions[index];
     setFocusedIndex(index);
     setCanvasBackground(option.id);
+    if (closePopover) {
+      setOpen(false);
+    }
   }
 
   function handleListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -75,7 +83,7 @@ export function BackgroundPicker() {
     }
 
     event.preventDefault();
-    selectBackground(nextIndex);
+    selectBackground(nextIndex, false);
     optionRefs.current[nextIndex]?.focus();
   }
 
@@ -86,7 +94,7 @@ export function BackgroundPicker() {
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label={`Background: ${active.label}`}
+              aria-label={t.topBar.backgroundOptionAriaLabel(activeLabel)}
               className={cn(
                 CHROME_LIGHT_BUTTON,
                 "pointer-events-auto flex size-10 items-center justify-center text-foreground sm:size-11",
@@ -103,7 +111,7 @@ export function BackgroundPicker() {
           </PopoverTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          <p>Background</p>
+          <p>{t.topBar.backgroundTooltip}</p>
         </TooltipContent>
       </Tooltip>
       <PopoverContent
@@ -117,16 +125,17 @@ export function BackgroundPicker() {
         )}
       >
         <div className="px-1 pt-0.5 text-xs font-medium text-foreground">
-          Background
+          {t.topBar.backgroundMenuAriaLabel}
         </div>
         <div
           role="radiogroup"
-          aria-label="Background color"
+          aria-label={t.topBar.backgroundMenuAriaLabel}
           onKeyDown={handleListKeyDown}
           className="grid grid-cols-4 gap-1.5"
         >
           {backgroundOptions.map((option, index) => {
             const isSelected = option.id === backgroundId;
+            const label = t.background[option.id];
             return (
               <button
                 key={option.id}
@@ -136,11 +145,11 @@ export function BackgroundPicker() {
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                aria-label={option.label}
-                title={option.label}
+                aria-label={label}
+                title={label}
                 tabIndex={index === focusedIndex ? 0 : -1}
                 onFocus={() => setFocusedIndex(index)}
-                onClick={() => selectBackground(index)}
+                onClick={() => selectBackground(index, true)}
                 className="relative flex aspect-square items-center justify-center rounded-full outline-none micro-transition hover:scale-105 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSelected ? (
