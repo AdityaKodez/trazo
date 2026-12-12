@@ -6,6 +6,7 @@ import { starfishDef } from "trazo/catalog/ocean";
 import { Sticker } from "trazo/scribble";
 
 import { CHROME_LIGHT_BUTTON } from "@/components/trazo/chrome-surfaces";
+import { BackgroundPicker } from "@/components/trazo/background-picker";
 import { AkoderMark, GitHubLogo } from "@/components/trazo/icons";
 import { LocaleSwitcher } from "@/components/trazo/locale-switcher";
 import { useTrazoCanvasState } from "@/components/trazo/trazo-experience";
@@ -516,6 +517,7 @@ export const TopBar = memo(function TopBar({ stars }: { stars: number | null }) 
         transition={reduceMotion ? { duration: 0 } : { ...enterSpring, delay: 0.22 }}
         className={cn("flex items-center gap-2 sm:gap-2.5", reduceEntrance)}
       >
+        <BackgroundPicker />
         <LocaleSwitcher />
         <GitHubStarBadge stars={stars} />
       </m.div>
