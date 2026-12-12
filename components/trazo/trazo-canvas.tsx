@@ -94,7 +94,21 @@ function computeVisiblePlacements(opts: {
   return { visiblePlacements: visible, immediateCategories: [...immediate], deferredCategories: [...deferred] };
 }
 
-function useCanvasStickerDrag(opts: {
+function useCanvasStickerDrag({
+  viewportRef,
+  dragStateRef,
+  stickerOffsetsRef,
+  suppressNextClickRef,
+  isMobileViewport,
+  posScaleX,
+  posScaleY,
+  reduceMotion,
+  rawTilt,
+  rawScale,
+  setIsDragging,
+  stopCameraAnimations,
+  setStickerOffset,
+}: {
   viewportRef: RefObject<HTMLDivElement | null>;
   dragStateRef: RefObject<PanDragState | null>;
   stickerOffsetsRef: RefObject<Record<string, StickerOffset>>;
@@ -131,10 +145,10 @@ function useCanvasStickerDrag(opts: {
     if (event.button !== 0 || stickerDragRef.current) return;
     const isTouch = event.pointerType === "touch";
     if (!isTouch) { event.stopPropagation(); unlockAudioContext(); }
-    const existing = opts.stickerOffsetsRef.current[placement.id];
+    const existing = stickerOffsetsRef.current[placement.id];
     const startOffsetX = existing?.x ?? 0;
     const startOffsetY = existing?.y ?? 0;
-    const worldY = opts.isMobileViewport ? (placement.mobileY ?? placement.y) : placement.y;
+    const worldY = isMobileViewport ? (placement.mobileY ?? placement.y) : placement.y;
 
     const state = {
       id: placement.id, pointerId: event.pointerId, isTouch, peeled: false,
@@ -146,13 +160,13 @@ function useCanvasStickerDrag(opts: {
     const activatePeel = () => {
       if (state.peeled || stickerDragRef.current !== state) return;
       state.peeled = true;
-      opts.stopCameraAnimations();
-      if (opts.dragStateRef.current?.pointerId === state.pointerId) {
-        opts.dragStateRef.current = null;
-        opts.setIsDragging(false);
-        opts.rawTilt.set(0);
-        opts.rawScale.set(1);
-        if (opts.viewportRef.current?.hasPointerCapture(state.pointerId)) opts.viewportRef.current.releasePointerCapture(state.pointerId);
+      stopCameraAnimations();
+      if (dragStateRef.current?.pointerId === state.pointerId) {
+        dragStateRef.current = null;
+        setIsDragging(false);
+        rawTilt.set(0);
+        rawScale.set(1);
+        if (viewportRef.current?.hasPointerCapture(state.pointerId)) viewportRef.current.releasePointerCapture(state.pointerId);
       }
       setDraggingStickerId(state.id);
       playStickerPeelSound();
@@ -163,8 +177,8 @@ function useCanvasStickerDrag(opts: {
 
     const paintPosition = () => {
       state.paintFrame = null;
-      outerEl?.style.setProperty("--canvas-drag-position", `${Math.round((placement.x + state.currentOffsetX) * opts.posScaleX)}px, ${Math.round((worldY + state.currentOffsetY) * opts.posScaleY)}px`);
-      if (btnEl && !opts.reduceMotion) btnEl.style.setProperty("--sticker-drag-rot", `${(placement.rotate + clamp(state.vx * 0.012, -10, 10)).toFixed(1)}deg`);
+      outerEl?.style.setProperty("--canvas-drag-position", `${Math.round((placement.x + state.currentOffsetX) * posScaleX)}px, ${Math.round((worldY + state.currentOffsetY) * posScaleY)}px`);
+      if (btnEl && !reduceMotion) btnEl.style.setProperty("--sticker-drag-rot", `${(placement.rotate + clamp(state.vx * 0.012, -10, 10)).toFixed(1)}deg`);
     };
 
     const cleanup = () => {
@@ -190,8 +204,8 @@ function useCanvasStickerDrag(opts: {
       state.vx = state.vx * 0.65 + (((e.clientX - state.lastClientX) / dt) * 1000) * 0.35;
       state.lastClientX = e.clientX;
       state.lastTime = e.timeStamp;
-      state.currentOffsetX = clamp(placement.x + state.startOffsetX + dx / opts.posScaleX, -CANVAS_WORLD.halfWidth, CANVAS_WORLD.halfWidth) - placement.x;
-      state.currentOffsetY = clampCanvasStickerOffsetY(placement, state.startOffsetY + dy / opts.posScaleY);
+      state.currentOffsetX = clamp(placement.x + state.startOffsetX + dx / posScaleX, -CANVAS_WORLD.halfWidth, CANVAS_WORLD.halfWidth) - placement.x;
+      state.currentOffsetY = clampCanvasStickerOffsetY(placement, state.startOffsetY + dy / posScaleY);
       if (state.paintFrame === null) state.paintFrame = window.requestAnimationFrame(paintPosition);
     };
 
@@ -203,9 +217,9 @@ function useCanvasStickerDrag(opts: {
       btnEl?.style.removeProperty("--sticker-drag-rot");
       setDraggingStickerId(null);
       if (e.type === "pointercancel") return;
-      opts.suppressNextClickRef.current = true;
-      window.setTimeout(() => { opts.suppressNextClickRef.current = false; }, 160);
-      opts.setStickerOffset(state.id, state.currentOffsetX, state.currentOffsetY);
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => { suppressNextClickRef.current = false; }, 160);
+      setStickerOffset(state.id, state.currentOffsetX, state.currentOffsetY);
       playStickerPlaceSound();
       const seq = ++settleSeqRef.current;
       setSettlingSticker({ id: state.id, seq });
@@ -218,7 +232,11 @@ function useCanvasStickerDrag(opts: {
     window.addEventListener("pointerup", onWindowEnd);
     window.addEventListener("pointercancel", onWindowEnd);
     if (isTouch) state.holdTimer = window.setTimeout(activatePeel, TOUCH_HOLD_MS);
-  }, [opts]);
+  }, [
+    dragStateRef, isMobileViewport, posScaleX, posScaleY, rawScale, rawTilt,
+    reduceMotion, setIsDragging, setStickerOffset, stickerOffsetsRef,
+    stopCameraAnimations, suppressNextClickRef, viewportRef,
+  ]);
 
   return { draggingStickerId, settlingSticker, handleStickerPointerDown };
 }

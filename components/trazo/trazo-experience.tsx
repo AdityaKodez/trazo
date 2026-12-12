@@ -197,8 +197,26 @@ const TrazoOverlayStateContext = createContext<TrazoOverlayStateValue | null>(nu
 export function TrazoProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [paletteId, setPaletteId] = useState<PaletteId>("mix");
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const [overlay, setOverlay] = useState<OverlayState>(() => parseOverlayRoute(pathname));
   const overlayRef = useRef(overlay);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    const next = parseOverlayRoute(pathname);
+    const merged: OverlayState = next.open ? next : { ...overlay, open: false };
+    if (merged.open !== overlay.open || merged.view !== overlay.view || merged.stickerId !== overlay.stickerId) {
+      setOverlay(merged);
+    }
+  }
+
+  useEffect(() => {
+    overlayRef.current = overlay;
+  }, [overlay]);
+
+  useEffect(() => {
+    window.dispatchEvent(new Event("trazo:routechange"));
+  }, [pathname]);
   const activeCategory = useSyncExternalStore<CategoryFilter>(subscribeToOverlayHistory, getLibraryCategory, () => "all");
   const detailFromBookmarks = useSyncExternalStore(subscribeToOverlayHistory, getBookmarkDetailOrigin, () => false);
   const [searchQuery, setSearchQuery] = useState("");

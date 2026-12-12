@@ -64,12 +64,10 @@ const ICON_EXIT = { opacity: 0, scale: 0.6, filter: "blur(3px)", transition: { d
 export function CopyCooldownFill({
   active,
   triggerKey,
-  durationMs = 1800,
   className,
 }: {
   active: boolean;
-  triggerKey: number;
-  durationMs?: number;
+  triggerKey?: number;
   className?: string;
 }) {
   const reducedMotion = useReducedMotion();
@@ -77,14 +75,20 @@ export function CopyCooldownFill({
     <AnimatePresence initial={false}>
       {active ? (
         <m.span
-          key={triggerKey}
+          key={`copy-fill-${triggerKey ?? 0}`}
           aria-hidden="true"
-          initial={{ scaleX: 1 }}
-          animate={{ scaleX: reducedMotion ? 1 : 0 }}
-          exit={{ opacity: 0, transition: { duration: 0.12 } }}
-          transition={reducedMotion ? { duration: 0 } : { duration: durationMs / 1000, ease: "linear" }}
-          style={{ transformOrigin: "left center" }}
-          className={cn("pointer-events-none absolute inset-0 bg-foreground", className)}
+          initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 1 }}
+          animate={reducedMotion ? { opacity: 1 } : { scaleX: 1, opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
+          transition={
+            reducedMotion
+              ? { duration: 0.14 }
+              : {
+                  scaleX: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 0.1, ease: [0.23, 1, 0.32, 1] },
+                }
+          }
+          className={cn("pointer-events-none absolute inset-0 origin-left bg-foreground will-change-transform", className)}
         />
       ) : null}
     </AnimatePresence>
