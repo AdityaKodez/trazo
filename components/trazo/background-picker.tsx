@@ -1,0 +1,119 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { m, useReducedMotion } from "motion/react";
+
+import {
+  CHROME_LIGHT_BUTTON,
+  CHROME_POPOVER_SURFACE,
+} from "@/components/trazo/chrome-surfaces";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { backgroundOptions, findBackgroundOption } from "@/config/background";
+import { setCanvasBackground, useCanvasBackground } from "@/lib/use-canvas-background";
+import { cn } from "@/lib/utils";
+
+const enterSpring = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
+
+export function BackgroundPicker() {
+  const storedBackgroundId = useCanvasBackground();
+  const [mounted, setMounted] = useState(false);
+  const [open, setOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const backgroundId = mounted ? storedBackgroundId : "default";
+  const active = findBackgroundOption(backgroundId);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Background: ${active.label}`}
+              className={cn(
+                CHROME_LIGHT_BUTTON,
+                "pointer-events-auto flex size-10 items-center justify-center text-foreground sm:size-11",
+              )}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]" aria-hidden="true">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-5-4.5-9-10-9Z" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p>Background</p>
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={10}
+        data-no-pan=""
+        className={cn(
+          CHROME_POPOVER_SURFACE,
+          "w-[220px] gap-2 rounded-[20px] p-2.5",
+        )}
+      >
+        <div className="px-1 pt-0.5 text-xs font-medium text-foreground">
+          Background
+        </div>
+        <div role="radiogroup" aria-label="Background color" className="grid grid-cols-4 gap-1.5">
+          {backgroundOptions.map((option) => {
+            const isSelected = option.id === backgroundId;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                aria-label={option.label}
+                title={option.label}
+                onClick={() => {
+                  setCanvasBackground(option.id);
+                  setOpen(false);
+                }}
+                className="relative flex aspect-square items-center justify-center rounded-full outline-none micro-transition hover:scale-105 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isSelected ? (
+                  <m.span
+                    aria-hidden
+                    layoutId="background-swatch-selection"
+                    transition={reduceMotion ? { duration: 0 } : enterSpring}
+                    className="absolute inset-0 rounded-full ring-2 ring-foreground ring-offset-2 ring-offset-popover"
+                  />
+                ) : null}
+                <span
+                  aria-hidden
+                  style={{ backgroundColor: option.color }}
+                  className={cn(
+                    "block size-7 rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.12)] ring-1 ring-inset ring-black/10",
+                    option.id === "dark" && "ring-white/15",
+                    option.id === "default" && "bg-[linear-gradient(135deg,#eef6fc_0%,#ffffff_100%)]",
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}

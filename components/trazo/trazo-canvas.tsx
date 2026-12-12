@@ -65,6 +65,8 @@ import {
   loadCategories,
   useStickerLoaderVersion,
 } from "@/lib/sticker-loader";
+import { findBackgroundOption } from "@/config/background";
+import { syncCanvasBackground, useCanvasBackground } from "@/lib/use-canvas-background";
 import { useLocale } from "@/lib/use-locale";
 import { cn } from "@/lib/utils";
 
@@ -404,6 +406,19 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
     stickerOffsets,
     isResettingStickers,
   } = useTrazoCanvasState();
+  const storedBackgroundId = useCanvasBackground();
+  const [backgroundMounted, setBackgroundMounted] = useState(false);
+  useEffect(() => {
+    setBackgroundMounted(true);
+  }, []);
+  const backgroundId = backgroundMounted ? storedBackgroundId : "default";
+  const background = findBackgroundOption(backgroundId);
+
+  useEffect(() => {
+    if (backgroundMounted) {
+      syncCanvasBackground();
+    }
+  }, [backgroundMounted, backgroundId]);
   const reduceMotion = useReducedMotion();
   const loaderVersion = useStickerLoaderVersion();
 
@@ -1257,9 +1272,30 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
         event.currentTarget.scrollTop = 0;
       }}
       className={cn(
-        "winter-canvas relative h-dvh w-screen overflow-hidden select-none bg-background touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "relative h-dvh w-screen overflow-hidden select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        backgroundId === "default" ? "winter-canvas bg-background" : "bg-transparent",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
+      style={
+        backgroundId === "default"
+          ? undefined
+          : {
+              backgroundColor: background.color,
+              ...(background.dark
+                ? {
+                    ["--foreground" as string]: "#f4f4f5",
+                    ["--muted-foreground" as string]: "#a5a29c",
+                    ["--scribble-ink" as string]: "#f4f4f5",
+                    color: "#f4f4f5",
+                  }
+                : {
+                    ["--foreground" as string]: "#181715",
+                    ["--muted-foreground" as string]: "#686662",
+                    ["--scribble-ink" as string]: "#181715",
+                    color: "#181715",
+                  }),
+            }
+      }
     >
       <CanvasRegionA11ySync viewportRef={viewportRef} />
 
@@ -1281,6 +1317,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
             height: 4000,
             left: -2800,
             top: -2000,
+            opacity: backgroundId === "default" ? 1 : background.dark ? 0.22 : 0.45,
           }}
           className="paper-dot-grid pointer-events-none absolute"
         />

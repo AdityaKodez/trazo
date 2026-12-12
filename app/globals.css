@@ -117,6 +117,10 @@ html[lang="ja"] {
     @apply bg-background text-foreground selection:bg-foreground/15 selection:text-foreground;
   }
 
+  :root[data-canvas-dark="true"] body {
+    background: #181715;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
