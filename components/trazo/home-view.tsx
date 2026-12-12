@@ -119,12 +119,15 @@ export const HomeView = memo(function HomeView({
         <InstallCommand />
       </div>
 
-      {npmDownloads !== null && (
-        <div
-          data-no-pan=""
-          className="mt-2.5 grid min-h-[20px] w-full place-items-center"
-        >
-          <AnimatePresence initial={false}>
+      <div
+        data-no-pan=""
+        className={cn(
+          "mt-2.5 grid min-h-[20px] w-full place-items-center",
+          npmDownloads === null && "hidden",
+        )}
+      >
+        <AnimatePresence initial={false}>
+          {npmDownloads !== null ? (
             <m.a
               key={locale}
               href={siteConfig.npm}
@@ -140,9 +143,9 @@ export const HomeView = memo(function HomeView({
               <ArrowUpRight className="size-3 shrink-0" />
               <span className="sr-only">{t.opensInNewTab}</span>
             </m.a>
-          </AnimatePresence>
-        </div>
-      )}
+          ) : null}
+        </AnimatePresence>
+      </div>
 
       <div
         data-no-pan=""

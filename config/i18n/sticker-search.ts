@@ -3,7 +3,7 @@ import type { StickerCategory, StickerMeta } from "trazo/core";
 import jaStickerNames from "./stickers/ja";
 import zhCNStickerNames from "./stickers/zh-CN";
 
-export const CATEGORY_SEARCH_ALIASES: Readonly<
+const CATEGORY_SEARCH_ALIASES: Readonly<
   Record<StickerCategory, readonly string[]>
 > = {
   winter: ["冬日", "冬季", "寒冬", "雪天", "冬", "ふゆ", "雪景色"],
@@ -23,7 +23,7 @@ export const CATEGORY_SEARCH_ALIASES: Readonly<
 };
 
 /** Cross-language search aliases (Simplified Chinese, Japanese Kanji/Kana, common synonyms). */
-export const STICKER_SEARCH_KEYWORDS: Readonly<
+const STICKER_SEARCH_KEYWORDS: Readonly<
   Record<string, readonly string[]>
 > = {
   snowman: ["堆雪人", "雪だるま", "ゆきだるま"],
@@ -215,7 +215,6 @@ export const STICKER_SEARCH_KEYWORDS: Readonly<
   "glazed-donut": ["甜甜圈", "多拿滋", "甜点", "糖霜", "甜品", "どーなつ", "スイーツ", "おやつ"],
 };
 
-export { isStickerSearchKeyboardMash } from "./keyboard-mash";
 
 const WORD_SEPARATOR = /[\s\-_]/;
 const CJK_CHAR = /[\u3040-\u30ff\u3400-\u9fff]/;
@@ -347,13 +346,4 @@ export function scoreStickerSearch(
   );
 }
 
-/**
- * Matches a normalized lowercase query against English metadata AND Chinese/Japanese
- * display names, sticker aliases, and category aliases—independent of the active UI locale.
- */
-export function matchesStickerSearch(
-  item: StickerMeta,
-  normalizedQuery: string,
-): boolean {
-  return scoreStickerSearch(item, normalizedQuery) > 0;
-}
+
