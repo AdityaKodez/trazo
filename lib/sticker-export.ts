@@ -2,25 +2,19 @@ import { toSvgString, type StickerDef } from "trazo/core";
 
 export type StickerExportFormat = "svg" | "png";
 
-export interface ZipFileEntry {
+interface ZipFileEntry {
   name: string;
   data: Uint8Array;
-  /** Use DEFLATE when true (recommended for text/SVG); STORE when false (recommended for PNG). */
   compress?: boolean;
 }
 
-export interface DownloadStickerPackOptions {
+interface DownloadStickerPackOptions {
   stickers: readonly StickerDef[];
   format: StickerExportFormat;
-  /** Concrete hex color override, or undefined for original multi-color layers. */
   color?: string;
-  /** Palette slug for the zip filename (e.g. "mix", "ink", "coral"). */
   paletteId: string;
-  /** Scope slug for the zip filename (e.g. "all", "ocean", "selection"). */
   scope: string;
-  /** Export pixel dimension for PNGs (defaults to 512). */
   pngSize?: number;
-  /** Export SVG width/height attribute (defaults to 256). */
   svgSize?: number;
   onProgress?: (completed: number, total: number) => void;
 }
@@ -54,9 +48,7 @@ const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     let c = i;
-    for (let k = 0; k < 8; k++) {
-      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
+    for (let k = 0; k < 8; k++) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     table[i] = c >>> 0;
   }
   return table;
@@ -64,53 +56,40 @@ const CRC32_TABLE = (() => {
 
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
-  for (let i = 0; i < bytes.length; i++) {
-    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-  }
+  for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function getDosTimestamp(date: Date): { dosTime: number; dosDate: number } {
-  const year = Math.max(date.getFullYear(), 1980);
-  const dosTime =
-    ((date.getHours() & 0x1f) << 11) |
-    ((date.getMinutes() & 0x3f) << 5) |
-    ((date.getSeconds() >> 1) & 0x1f);
-  const dosDate =
-    (((year - 1980) & 0x7f) << 9) |
-    (((date.getMonth() + 1) & 0x0f) << 5) |
-    (date.getDate() & 0x1f);
-  return { dosTime, dosDate };
+function getDosTimestamp(date: Date) {
+  const year = Math.max(1980, date.getFullYear());
+  return {
+    dosTime: ((date.getHours() & 0x1f) << 11) | ((date.getMinutes() & 0x3f) << 5) | ((date.getSeconds() >> 1) & 0x1f),
+    dosDate: (((year - 1980) & 0x7f) << 9) | (((date.getMonth() + 1) & 0x0f) << 5) | (date.getDate() & 0x1f),
+  };
 }
 
 async function deflateRaw(input: Uint8Array): Promise<Uint8Array | null> {
-  if (typeof CompressionStream === "undefined") {
-    return null;
-  }
+  if (typeof CompressionStream === "undefined") return null;
   try {
     const stream = new CompressionStream("deflate-raw");
     const writer = stream.writable.getWriter();
-    const copy = new Uint8Array(input.byteLength);
-    copy.set(input);
-    const writePromise = writer.write(copy).then(() => writer.close());
-    const compressedBuffer = await new Response(stream.readable).arrayBuffer();
+    const writePromise = writer.write(new Uint8Array(input)).then(() => writer.close());
+    const compressed = await new Response(stream.readable).arrayBuffer();
     await writePromise;
-    return new Uint8Array(compressedBuffer);
+    return new Uint8Array(compressed);
   } catch {
     return null;
   }
 }
 
-export async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<Blob> {
+async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<Blob> {
   const { dosTime, dosDate } = getDosTimestamp(new Date());
-
   const prepared = await Promise.all(
     entries.map(async (entry) => {
       const nameBytes = textEncoder.encode(entry.name);
       const crc = crc32(entry.data);
       let method = 0;
       let payload = entry.data;
-
       if (entry.compress && entry.data.byteLength > 0) {
         const deflated = await deflateRaw(entry.data);
         if (deflated && deflated.byteLength < entry.data.byteLength) {
@@ -118,14 +97,7 @@ export async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<B
           payload = deflated;
         }
       }
-
-      return {
-        nameBytes,
-        crc,
-        method,
-        payload,
-        uncompressedSize: entry.data.byteLength,
-      };
+      return { nameBytes, crc, method, payload, uncompressedSize: entry.data.byteLength };
     }),
   );
 
@@ -143,11 +115,9 @@ export async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<B
   let offset = 0;
   for (const item of prepared) {
     offsets.push(offset);
-
-    // Local file header
     view.setUint32(offset, 0x04034b50, true);
-    view.setUint16(offset + 4, 20, true); // version needed: 2.0
-    view.setUint16(offset + 6, 0x0800, true); // UTF-8 filename flag
+    view.setUint16(offset + 4, 20, true);
+    view.setUint16(offset + 6, 0x0800, true);
     view.setUint16(offset + 8, item.method, true);
     view.setUint16(offset + 10, dosTime, true);
     view.setUint16(offset + 12, dosDate, true);
@@ -155,25 +125,19 @@ export async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<B
     view.setUint32(offset + 18, item.payload.byteLength, true);
     view.setUint32(offset + 22, item.uncompressedSize, true);
     view.setUint16(offset + 26, item.nameBytes.byteLength, true);
-    view.setUint16(offset + 28, 0, true);
     offset += 30;
-
     output.set(item.nameBytes, offset);
     offset += item.nameBytes.byteLength;
-
     output.set(item.payload, offset);
     offset += item.payload.byteLength;
   }
 
-  const centralDirOffset = offset;
-  for (let i = 0; i < prepared.length; i++) {
-    const item = prepared[i];
-
-    // Central directory header
+  const centralOffset = offset;
+  prepared.forEach((item, i) => {
     view.setUint32(offset, 0x02014b50, true);
-    view.setUint16(offset + 4, 20, true); // version made by
-    view.setUint16(offset + 6, 20, true); // version needed
-    view.setUint16(offset + 8, 0x0800, true); // UTF-8 filename flag
+    view.setUint16(offset + 4, 20, true);
+    view.setUint16(offset + 6, 20, true);
+    view.setUint16(offset + 8, 0x0800, true);
     view.setUint16(offset + 10, item.method, true);
     view.setUint16(offset + 12, dosTime, true);
     view.setUint16(offset + 14, dosDate, true);
@@ -181,27 +145,17 @@ export async function createZipBlob(entries: readonly ZipFileEntry[]): Promise<B
     view.setUint32(offset + 20, item.payload.byteLength, true);
     view.setUint32(offset + 24, item.uncompressedSize, true);
     view.setUint16(offset + 28, item.nameBytes.byteLength, true);
-    view.setUint16(offset + 30, 0, true);
-    view.setUint16(offset + 32, 0, true);
-    view.setUint16(offset + 34, 0, true);
-    view.setUint16(offset + 36, 0, true);
-    view.setUint32(offset + 38, 0, true);
     view.setUint32(offset + 42, offsets[i], true);
     offset += 46;
-
     output.set(item.nameBytes, offset);
     offset += item.nameBytes.byteLength;
-  }
+  });
 
-  // End of central directory record
   view.setUint32(offset, 0x06054b50, true);
-  view.setUint16(offset + 4, 0, true);
-  view.setUint16(offset + 6, 0, true);
   view.setUint16(offset + 8, prepared.length, true);
   view.setUint16(offset + 10, prepared.length, true);
   view.setUint32(offset + 12, centralSize, true);
-  view.setUint32(offset + 16, centralDirOffset, true);
-  view.setUint16(offset + 20, 0, true);
+  view.setUint32(offset + 16, centralOffset, true);
 
   return new Blob([output], { type: "application/zip" });
 }
@@ -219,62 +173,29 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export async function rasterizeStickerPng(
   def: StickerDef,
-  options: {
-    exportSize: number;
-    color?: string;
-    rotate?: number;
-  },
+  options: { exportSize: number; color?: string; rotate?: number },
   reusableCanvas?: HTMLCanvasElement,
 ): Promise<Blob | null> {
   const { exportSize, color, rotate = 0 } = options;
-  const svgMarkup = toSvgString(def, {
-    size: exportSize,
-    color,
-    rotate,
-    title: def.name,
+  const svgMarkup = toSvgString(def, { size: exportSize, color, rotate, title: def.name });
+  const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+
+  const img = new window.Image();
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error(`Failed to rasterize ${def.id}`));
+    img.src = dataUrl;
   });
 
-  const svgBlob = new Blob([svgMarkup], {
-    type: "image/svg+xml;charset=utf-8",
-  });
-  const url = URL.createObjectURL(svgBlob);
+  const canvas = reusableCanvas ?? document.createElement("canvas");
+  if (canvas.width !== exportSize) canvas.width = exportSize;
+  if (canvas.height !== exportSize) canvas.height = exportSize;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
 
-  try {
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error(`Failed to rasterize ${def.id}`));
-      img.src = url;
-    });
-
-    const canvas = reusableCanvas ?? document.createElement("canvas");
-    if (canvas.width !== exportSize) canvas.width = exportSize;
-    if (canvas.height !== exportSize) canvas.height = exportSize;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-
-    ctx.clearRect(0, 0, exportSize, exportSize);
-    ctx.drawImage(img, 0, 0, exportSize, exportSize);
-    return await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((blob) => resolve(blob), "image/png"),
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-export function buildPackFilename(options: {
-  scope: string;
-  paletteId: string;
-  format: StickerExportFormat;
-}): string {
-  const parts = ["trazo", options.scope === "all" ? "stickers" : options.scope];
-  if (options.paletteId !== "mix") {
-    parts.push(options.paletteId);
-  }
-  parts.push(options.format);
-  return `${parts.join("-")}.zip`;
+  ctx.clearRect(0, 0, exportSize, exportSize);
+  ctx.drawImage(img, 0, 0, exportSize, exportSize);
+  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
 export async function downloadStickerPackZip({
@@ -288,25 +209,16 @@ export async function downloadStickerPackZip({
   onProgress,
 }: DownloadStickerPackOptions): Promise<{ filename: string; count: number }> {
   const total = stickers.length;
-  if (total === 0) {
-    throw new Error("No stickers to export");
-  }
+  if (total === 0) throw new Error("No stickers to export");
 
-  const distinctCategories = new Set(stickers.map((item) => item.category));
-  const useCategoryFolders = distinctCategories.size > 1;
+  const useCategoryFolders = new Set(stickers.map((item) => item.category)).size > 1;
   const entries: ZipFileEntry[] = [];
 
   if (format === "svg") {
-    for (let i = 0; i < stickers.length; i++) {
-      const def = stickers[i];
-      const markup = toSvgString(def, {
-        size: svgSize,
-        color,
-        title: def.name,
-      });
-      const path = useCategoryFolders ? `${def.category}/${def.id}.svg` : `${def.id}.svg`;
+    for (const def of stickers) {
+      const markup = toSvgString(def, { size: svgSize, color, title: def.name });
       entries.push({
-        name: path,
+        name: useCategoryFolders ? `${def.category}/${def.id}.svg` : `${def.id}.svg`,
         data: textEncoder.encode(markup),
         compress: true,
       });
@@ -316,54 +228,40 @@ export async function downloadStickerPackZip({
     const results = new Array<ZipFileEntry | null>(total).fill(null);
     let nextIndex = 0;
     let completed = 0;
-    const workerCount = Math.min(4, total);
 
-    const workers = Array.from({ length: workerCount }, async () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = pngSize;
-      canvas.height = pngSize;
-
-      while (true) {
-        const index = nextIndex;
-        nextIndex += 1;
-        if (index >= total) break;
-
-        const def = stickers[index];
-        const pngBlob = await rasterizeStickerPng(def, { exportSize: pngSize, color }, canvas);
-        if (pngBlob) {
-          const buffer = await pngBlob.arrayBuffer();
-          const path = useCategoryFolders ? `${def.category}/${def.id}.png` : `${def.id}.png`;
-          results[index] = {
-            name: path,
-            data: new Uint8Array(buffer),
-            compress: false,
-          };
-        }
-        completed += 1;
-        onProgress?.(completed, total);
+    const runWorker = async (canvas: HTMLCanvasElement): Promise<void> => {
+      const idx = nextIndex++;
+      if (idx >= total) return;
+      const def = stickers[idx];
+      const pngBlob = await rasterizeStickerPng(def, { exportSize: pngSize, color }, canvas);
+      if (pngBlob) {
+        results[idx] = {
+          name: useCategoryFolders ? `${def.category}/${def.id}.png` : `${def.id}.png`,
+          data: new Uint8Array(await pngBlob.arrayBuffer()),
+          compress: false,
+        };
       }
-    });
+      onProgress?.(++completed, total);
+      return runWorker(canvas);
+    };
 
-    await Promise.all(workers);
+    await Promise.all(
+      Array.from({ length: Math.min(4, total) }, () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = pngSize;
+        canvas.height = pngSize;
+        return runWorker(canvas);
+      }),
+    );
 
-    for (const item of results) {
-      if (item) entries.push(item);
-    }
-
-    if (entries.length === 0) {
-      throw new Error("Failed to rasterize stickers for PNG export");
-    }
+    for (const item of results) if (item) entries.push(item);
+    if (entries.length === 0) throw new Error("Failed to rasterize stickers for PNG export");
   }
 
-  entries.push({
-    name: "LICENSE.txt",
-    data: textEncoder.encode(MIT_LICENSE_TEXT),
-    compress: true,
-  });
-
-  const filename = buildPackFilename({ scope, paletteId, format });
-  const zipBlob = await createZipBlob(entries);
-  downloadBlob(zipBlob, filename);
-
+  entries.push({ name: "LICENSE.txt", data: textEncoder.encode(MIT_LICENSE_TEXT), compress: true });
+  const parts = ["trazo", scope === "all" ? "stickers" : scope];
+  if (paletteId !== "mix") parts.push(paletteId);
+  const filename = `${parts.join("-")}-${format}.zip`;
+  downloadBlob(await createZipBlob(entries), filename);
   return { filename, count: entries.length - 1 };
 }

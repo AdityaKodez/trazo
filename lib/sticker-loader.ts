@@ -1,10 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { winterStickers } from "trazo/catalog/winter";
 import type { StickerCategory, StickerDef } from "trazo/core";
 import { findStickerMeta } from "trazo/meta";
 
 const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef[]>> = {
-  winter: async () => winterStickers,
+  winter: () => import("trazo/catalog/winter").then((m) => m.winterStickers),
   "retro-tech": () => import("trazo/catalog/retro-tech").then((m) => m.retroTechStickers),
   sports: () => import("trazo/catalog/sports").then((m) => m.sportsStickers),
   music: () => import("trazo/catalog/music").then((m) => m.musicStickers),
@@ -20,45 +19,32 @@ const categoryLoaders: Record<StickerCategory, () => Promise<readonly StickerDef
   food: () => import("trazo/catalog/food").then((m) => m.foodStickers),
 };
 
-const initialById = new Map<string, StickerDef>(
-  winterStickers.map((item) => [item.id, item]),
-);
-const loadedById = new Map(initialById);
-const loadedCategories = new Set<StickerCategory>(["winter"]);
+const loadedById = new Map<string, StickerDef>();
+const loadedCategories = new Set<StickerCategory>();
 const inflightCategories = new Map<StickerCategory, Promise<readonly StickerDef[]>>();
 const listeners = new Set<() => void>();
 
 let storeVersion = 0;
 let notifyScheduled = false;
 
-function flushChange() {
-  notifyScheduled = false;
-  storeVersion += 1;
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
 function emitChange() {
   if (notifyScheduled) return;
   notifyScheduled = true;
-  queueMicrotask(flushChange);
+  queueMicrotask(() => {
+    notifyScheduled = false;
+    storeVersion += 1;
+    for (const listener of listeners) listener();
+  });
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
-}
-
-function getSnapshot() {
-  return storeVersion;
-}
-
-function getServerSnapshot() {
-  return 0;
-}
+};
+const getSnapshot = () => storeVersion;
+const getServerSnapshot = () => 0;
 
 export function getLoadedSticker(id: string): StickerDef | undefined {
   return loadedById.get(id);
@@ -68,23 +54,14 @@ export function isCategoryLoaded(category: StickerCategory): boolean {
   return loadedCategories.has(category);
 }
 
-export function loadCategory(
-  category: StickerCategory,
-): Promise<readonly StickerDef[]> {
-  if (loadedCategories.has(category)) {
-    return categoryLoaders[category]();
-  }
-
+function loadCategory(category: StickerCategory): Promise<readonly StickerDef[]> {
+  if (loadedCategories.has(category)) return categoryLoaders[category]();
   const existing = inflightCategories.get(category);
-  if (existing) {
-    return existing;
-  }
+  if (existing) return existing;
 
   const promise = categoryLoaders[category]()
     .then((stickers) => {
-      for (const item of stickers) {
-        loadedById.set(item.id, item);
-      }
+      for (const item of stickers) loadedById.set(item.id, item);
       loadedCategories.add(category);
       inflightCategories.delete(category);
       emitChange();
@@ -102,22 +79,16 @@ export function loadCategory(
 export function loadCategories(categories: Iterable<StickerCategory>): Promise<void> {
   const pending: Promise<readonly StickerDef[]>[] = [];
   for (const category of categories) {
-    if (!loadedCategories.has(category)) {
-      pending.push(loadCategory(category));
-    }
+    if (!loadedCategories.has(category)) pending.push(loadCategory(category));
   }
-  return Promise.all(pending).then(() => undefined);
+  return pending.length ? Promise.all(pending).then(() => undefined) : Promise.resolve();
 }
 
 export function loadStickerById(id: string): Promise<StickerDef | undefined> {
   const existing = loadedById.get(id);
-  if (existing) {
-    return Promise.resolve(existing);
-  }
+  if (existing) return Promise.resolve(existing);
   const meta = findStickerMeta(id);
-  if (!meta) {
-    return Promise.resolve(undefined);
-  }
+  if (!meta) return Promise.resolve(undefined);
   return loadCategory(meta.category).then(() => loadedById.get(id));
 }
 
@@ -129,7 +100,7 @@ export function useStickerDef(id: string | null | undefined): StickerDef | undef
   const def = useSyncExternalStore(
     subscribe,
     () => (id ? loadedById.get(id) : undefined),
-    () => (id ? initialById.get(id) : undefined),
+    () => undefined,
   );
 
   useEffect(() => {

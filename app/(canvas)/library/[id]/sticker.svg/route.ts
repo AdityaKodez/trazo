@@ -21,7 +21,7 @@ export async function GET(
   return new Response(toSvgString(sticker, { size: 256, title: sticker.name }), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
     },
   });
 }

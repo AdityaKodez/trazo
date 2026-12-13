@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @property --scrollbar-alpha {
   syntax: "<number>";
@@ -490,5 +489,57 @@ html[lang="ja"] {
   }
   100% {
     transform: scale(1) translateY(0px);
+  }
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ui-pop-in {
+  from { opacity: 0; transform: translate3d(var(--ui-slide-x, 0px), var(--ui-slide-y, 0px), 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ui-pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes ui-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ui-dialog-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.97); }
+}
+
+.ui-fade-overlay[data-state="open"] { animation: ui-fade-in 200ms ease-out both; }
+.ui-fade-overlay[data-state="closed"] { animation: ui-fade-out 150ms ease-in both; }
+
+.ui-pop-surface[data-side="bottom"] { --ui-slide-y: -8px; }
+.ui-pop-surface[data-side="top"] { --ui-slide-y: 8px; }
+.ui-pop-surface[data-side="left"] { --ui-slide-x: 8px; }
+.ui-pop-surface[data-side="right"] { --ui-slide-x: -8px; }
+.ui-pop-surface[data-state="open"],
+.ui-pop-surface[data-state="delayed-open"] { animation: ui-pop-in 120ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.ui-pop-surface[data-state="closed"] { animation: ui-pop-out 100ms ease-in both; }
+
+.ui-dialog-surface[data-state="open"] { animation: ui-dialog-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.ui-dialog-surface[data-state="closed"] { animation: ui-dialog-out 150ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-fade-overlay,
+  .ui-pop-surface,
+  .ui-dialog-surface {
+    animation: none !important;
   }
 }

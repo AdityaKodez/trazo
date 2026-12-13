@@ -1,15 +1,15 @@
 "use client";
 
-import { createSiteIcon } from "@/components/trazo/site-icon";
 import type { SVGProps } from "react";
+import { SiteIcon, type SiteIconProps } from "@/components/trazo/site-icon";
 import { akoderMarkLayers } from "@/config/akoder-mark";
 
-export const ArrowUpRight = /*#__PURE__*/ createSiteIcon("ArrowUpRight");
-export const Check = /*#__PURE__*/ createSiteIcon("Check");
-export const Copy = /*#__PURE__*/ createSiteIcon("Copy");
-export const Languages = /*#__PURE__*/ createSiteIcon("Languages");
-export const LayoutGrid = /*#__PURE__*/ createSiteIcon("LayoutGrid");
-export const X = /*#__PURE__*/ createSiteIcon("X");
+export function ArrowUpRight(props: SiteIconProps) { return <SiteIcon name="ArrowUpRight" {...props} />; }
+export function Check(props: SiteIconProps) { return <SiteIcon name="Check" {...props} />; }
+export function Copy(props: SiteIconProps) { return <SiteIcon name="Copy" {...props} />; }
+export function Languages(props: SiteIconProps) { return <SiteIcon name="Languages" {...props} />; }
+export function LayoutGrid(props: SiteIconProps) { return <SiteIcon name="LayoutGrid" {...props} />; }
+export function X(props: SiteIconProps) { return <SiteIcon name="X" {...props} />; }
 
 export function GitHubLogo(props: SVGProps<SVGSVGElement>) {
   return (
