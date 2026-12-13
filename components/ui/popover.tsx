@@ -1,22 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
 import { Popover as PopoverPrimitive } from "radix-ui";
 
-function Popover({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+import { cn } from "@/lib/utils";
+
+export function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function PopoverTrigger({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+export function PopoverTrigger(
+  props: React.ComponentProps<typeof PopoverPrimitive.Trigger>,
+) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-function PopoverContent({
+export function PopoverContent({
   className,
   align = "center",
   sideOffset = 8,
@@ -29,7 +28,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 flex w-64 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-2xl bg-popover p-3 text-sm text-popover-foreground shadow-lg ring-1 ring-inset ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none",
+          "ui-pop-surface z-50 flex w-64 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-2xl bg-popover p-3 text-sm text-popover-foreground shadow-lg ring-1 ring-inset ring-foreground/10 outline-hidden",
           className,
         )}
         {...props}
@@ -37,5 +36,3 @@ function PopoverContent({
     </PopoverPrimitive.Portal>
   );
 }
-
-export { Popover, PopoverContent, PopoverTrigger };

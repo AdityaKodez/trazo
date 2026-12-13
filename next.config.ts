@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const STATIC_ASSET_CACHE_CONTROL =
   "public, max-age=604800, stale-while-revalidate=86400";
 
+const STATIC_CACHE_SOURCES = [
+  "/ui-icons/:path*",
+  "/sounds/:path*",
+  "/agent-skills/:path*",
+  "/testimonials/:path*",
+  "/sponsors/:path*",
+] as const;
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
@@ -10,44 +18,10 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["radix-ui", "motion/react"],
   },
   async headers() {
-    return [
-      {
-        source: "/ui-icons/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: STATIC_ASSET_CACHE_CONTROL,
-          },
-        ],
-      },
-      {
-        source: "/sounds/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: STATIC_ASSET_CACHE_CONTROL,
-          },
-        ],
-      },
-      {
-        source: "/agent-skills/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: STATIC_ASSET_CACHE_CONTROL,
-          },
-        ],
-      },
-      {
-        source: "/testimonials/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: STATIC_ASSET_CACHE_CONTROL,
-          },
-        ],
-      },
-    ];
+    return STATIC_CACHE_SOURCES.map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: STATIC_ASSET_CACHE_CONTROL }],
+    }));
   },
 };
 

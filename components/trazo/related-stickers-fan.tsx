@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { StickerCategory } from "trazo/core";
 import { Sticker } from "trazo/scribble";
 
@@ -30,7 +30,7 @@ const FAN_POSE_CLASSES = [
 const stickerClassName =
   "drop-shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-[filter] duration-150 hover:drop-shadow-[0_4px_8px_rgba(0,0,0,0.16)]";
 
-export interface RelatedStickersFanProps {
+interface RelatedStickersFanProps {
   stickerId: string;
   /** CSS color string passed to `<Sticker />` (undefined for original multi-layer colors). */
   displayColor: string | undefined;
@@ -57,15 +57,11 @@ export const RelatedStickersFan = memo(function RelatedStickersFan({
   const t = getMessages(locale).detail;
   const loaderVersion = useStickerLoaderVersion();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [personalizationReady, setPersonalizationReady] = useState(false);
-
-  // Enable stored local personalization after hydration without triggering an extra
-  // render for first-time visitors who only have the currently open sticker.
-  useEffect(() => {
-    if (!personalizationReady && hasStoredPersonalization(stickerId)) {
-      setPersonalizationReady(true);
-    }
-  }, [stickerId, personalizationReady]);
+  const personalizationReady = useSyncExternalStore(
+    () => () => {},
+    () => hasStoredPersonalization(stickerId),
+    () => false,
+  );
 
   const related = useMemo(
     () =>

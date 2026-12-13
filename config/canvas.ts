@@ -10,1131 +10,249 @@ export const CANVAS_WORLD = {
 
 export const CANVAS_SHOWCASE_CATEGORY = "winter" satisfies StickerCategory;
 
-/**
- * Radial spread applied to the authored coordinates. Keeps the hand-placed
- * sheet readable while giving the hero and each sticker cluster room to breathe.
- */
 const CANVAS_SPREAD = 1.2;
 
-export interface ZoneAnchor {
+interface ZoneAnchor {
   id: StickerCategory;
   label: string;
   x: number;
   y: number;
 }
 
-const zoneAnchors: readonly ZoneAnchor[] = [
-  {
-    id: CANVAS_SHOWCASE_CATEGORY,
-    label: "Winter stickers",
-    x: 0,
-    y: -255,
-  },
-  {
-    id: "ocean",
-    label: "Ocean & sea life",
-    x: 0,
-    y: -552,
-  },
-  {
-    id: "arrows",
-    label: "Arrows & flow",
-    x: -980,
-    y: -60,
-  },
-  {
-    id: "nature",
-    label: "Nature & weather",
-    x: 0,
-    y: -690,
-  },
-  {
-    id: "hearts",
-    label: "Hearts & sparks",
-    x: 980,
-    y: -60,
-  },
-  {
-    id: "symbols",
-    label: "Symbols & marks",
-    x: 0,
-    y: 690,
-  },
-  {
-    id: "cats",
-    label: "Cats & kitties",
-    x: 1065,
-    y: 685,
-  },
-  {
-    id: "characters",
-    label: "Characters",
-    x: -1065,
-    y: 685,
-  },
-  {
-    id: "school",
-    label: "School & desk",
-    x: 1050,
-    y: -685,
-  },
-  {
-    id: "food",
-    label: "Food & snacks",
-    x: -1020,
-    y: -740,
-  },
-  {
-    id: "games",
-    label: "Games",
-    x: 0,
-    y: 985,
-  },
-  {
-    id: "music",
-    label: "Music",
-    x: 0,
-    y: -950,
-  },
-  {
-    id: "sports",
-    label: "Sports",
-    x: 875,
-    y: 905,
-  },
-  {
-    id: "retro-tech",
-    label: "Retro tech",
-    x: 980,
-    y: -967,
-  },
-] as const;
+type NoteSide = "top" | "bottom" | "left" | "right";
+type ZoneTuple = readonly [StickerCategory, string, number, number];
+type PlacementTuple = readonly [
+  id: string,
+  x: number,
+  y: number,
+  size: number,
+  rotate: number,
+  mobileY?: number,
+  marginNote?: string,
+  noteSide?: NoteSide,
+];
 
-export const canvasZones: readonly ZoneAnchor[] = zoneAnchors.map((zone) => ({
-  ...zone,
-  x: Math.round(zone.x * CANVAS_SPREAD),
-  y: Math.round(zone.y * CANVAS_SPREAD),
+const RAW_ZONES: readonly ZoneTuple[] = [
+  ["winter", "Winter stickers", 0, -255],
+  ["ocean", "Ocean & sea life", 0, -552],
+  ["arrows", "Arrows & flow", -980, -60],
+  ["nature", "Nature & weather", 0, -690],
+  ["hearts", "Hearts & sparks", 980, -60],
+  ["symbols", "Symbols & marks", 0, 690],
+  ["cats", "Cats & kitties", 1065, 685],
+  ["characters", "Characters", -1065, 685],
+  ["school", "School & desk", 1050, -685],
+  ["food", "Food & snacks", -1020, -740],
+  ["games", "Games", 0, 985],
+  ["music", "Music", 0, -950],
+  ["sports", "Sports", 875, 905],
+  ["retro-tech", "Retro tech", 980, -967],
+];
+
+export const canvasZones: readonly ZoneAnchor[] = RAW_ZONES.map(([id, label, x, y]) => ({
+  id,
+  label,
+  x: Math.round(x * CANVAS_SPREAD),
+  y: Math.round(y * CANVAS_SPREAD),
 }));
 
-export interface CanvasStickerPlacement {
+interface CanvasStickerPlacement {
   id: string;
-  /** World X coordinate relative to (0, 0) center. */
   x: number;
-  /** World Y coordinate relative to (0, 0) center. */
   y: number;
-  /** Optional mobile world Y coordinate for stickers framing the introduction. */
   mobileY?: number;
-  /** Rendered sticker pixel size on canvas. */
   size: number;
-  /** Subtle rotation in degrees for a hand-placed sticker sheet feel. */
   rotate: number;
-  /** Optional handwritten margin note displayed near edge-peeking items. */
   marginNote?: string;
-  /** Optional placement of the handwritten margin note. */
-  noteSide?: "top" | "bottom" | "left" | "right";
+  noteSide?: NoteSide;
 }
 
-const stickerPlacements: readonly CanvasStickerPlacement[] = [
-  // ---------------------------------------------------------------------------
-  // WINTER SHOWCASE: Larger silhouettes framing the introduction
-  // ---------------------------------------------------------------------------
-  {
-    id: "snowman",
-    x: -185,
-    y: -270,
-    mobileY: -284,
-    size: 111,
-    rotate: -7,
-    marginNote: "Click a sticker to customize",
-    noteSide: "left",
-  },
-  {
-    id: "snowflake",
-    x: 177,
-    y: -277,
-    mobileY: -290,
-    size: 89,
-    rotate: 13,
-  },
-  {
-    id: "knitted-mitten",
-    x: 365,
-    y: -199,
-    size: 101,
-    rotate: 13,
-    marginNote: "Recolor from the dock below",
-    noteSide: "bottom",
-  },
-  {
-    id: "bobble-hat",
-    x: -420,
-    y: -65,
-    size: 105,
-    rotate: -15,
-  },
-  {
-    id: "winter-robin",
-    x: -416,
-    y: 122,
-    size: 108,
-    rotate: 5,
-  },
-  {
-    id: "ice-skate",
-    x: 422,
-    y: 103,
-    size: 112,
-    rotate: -9,
-  },
-  {
-    id: "wooden-sled",
-    x: -168,
-    y: 224,
-    mobileY: 260,
-    size: 113,
-    rotate: -6,
-    marginNote: "Drag paper to explore",
-    noteSide: "left",
-  },
-  {
-    id: "hot-cocoa",
-    x: 180,
-    y: 219,
-    mobileY: 262,
-    size: 110,
-    rotate: 8,
-  },
-
-  // OCEAN: Upper and lower reaches of the canvas
-  { id: "baby-squid", x: -189, y: -430, mobileY: -578, size: 88, rotate: -7 },
-  { id: "flapjack-octopus", x: 155, y: -439, mobileY: -579, size: 96, rotate: 6 },
-  { id: "seahorse", x: 311, y: -452, size: 106, rotate: 7 },
-  { id: "sea-turtle", x: -370, y: -577, size: 110, rotate: -6 },
-  { id: "red-crab", x: -210, y: 443, mobileY: 565, size: 106, rotate: -5 },
-  { id: "pink-jellyfish", x: 372, y: 438, size: 110, rotate: 7 },
-  { id: "dolphin", x: -392, y: 410, size: 112, rotate: -6 },
-  { id: "pearl-clam", x: 0, y: 505, mobileY: 585, size: 104, rotate: 5 },
-  { id: "striped-fish", x: 198, y: 403, mobileY: 569, size: 106, rotate: 6 },
-  {
-    id: "conch-shell",
-    x: -342,
-    y: -458,
-    size: 81,
-    rotate: -5,
-  },
-  {
-    id: "shrimp",
-    x: -627,
-    y: -415,
-    size: 78,
-    rotate: 8,
-  },
-  {
-    id: "starfish",
-    x: 654,
-    y: -378,
-    size: 80,
-    rotate: -9,
-  },
-  {
-    id: "sea-bubble",
-    x: 635,
-    y: 306,
-    size: 66,
-    rotate: 5,
-  },
-  {
-    id: "red-octopus",
-    x: 539,
-    y: 449,
-    size: 94,
-    rotate: 6,
-  },
-  {
-    id: "scallop-shell",
-    x: 326,
-    y: 537,
-    size: 78,
-    rotate: -7,
-  },
-  {
-    id: "blue-minnow",
-    x: -643,
-    y: 423,
-    size: 78,
-    rotate: -8,
-  },
-
-  // ---------------------------------------------------------------------------
-  // NORTH QUADRANTS: Nature & weather (12 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "puffy-cloud",
-    x: -210,
-    y: -572,
-    size: 84,
-    rotate: -6,
-  },
-  {
-    id: "sun-burst",
-    x: 0,
-    y: -580,
-    size: 86,
-    rotate: 8,
-  },
-  {
-    id: "flower-yellow",
-    x: 215,
-    y: -566,
-    size: 78,
-    rotate: 10,
-  },
-  {
-    id: "flower-red",
-    x: -520,
-    y: -475,
-    size: 84,
-    rotate: -9,
-  },
-  {
-    id: "ocean-waves",
-    x: 525,
-    y: -470,
-    size: 94,
-    rotate: 5,
-  },
-  {
-    id: "splash-drops",
-    x: -350,
-    y: -665,
-    size: 86,
-    rotate: -7,
-  },
-  {
-    id: "triple-zigzag",
-    x: 355,
-    y: -665,
-    size: 88,
-    rotate: 6,
-  },
-  {
-    id: "scalloped-wave",
-    x: -636,
-    y: -553,
-    size: 94,
-    rotate: -4,
-  },
-  {
-    id: "spiky-grass",
-    x: 225,
-    y: -815,
-    size: 90,
-    rotate: 4,
-  },
-  {
-    id: "earth",
-    x: 140,
-    y: -650,
-    size: 110,
-    rotate: -5,
-  },
-  {
-    id: "mushroom",
-    x: -175,
-    y: -790,
-    size: 88,
-    rotate: -5,
-  },
-  {
-    id: "sleepy-fox",
-    x: -365,
-    y: -835,
-    size: 92,
-    rotate: 4,
-  },
-
-  // ---------------------------------------------------------------------------
-  // WEST QUADRANTS: Arrows & flow (12 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "curly-arrow",
-    x: -725,
-    y: -225,
-    size: 92,
-    rotate: 9,
-  },
-  {
-    id: "spiral",
-    x: -742,
-    y: 50,
-    size: 84,
-    rotate: -8,
-  },
-  {
-    id: "loop-arrow-orange",
-    x: -706,
-    y: 285,
-    size: 88,
-    rotate: -11,
-  },
-  {
-    id: "loop-ribbon",
-    x: -820,
-    y: -330,
-    size: 90,
-    rotate: -6,
-  },
-  {
-    id: "square-spiral",
-    x: -845,
-    y: 145,
-    size: 86,
-    rotate: 5,
-  },
-  {
-    id: "zigzag-scribble",
-    x: -790,
-    y: 410,
-    size: 86,
-    rotate: -8,
-  },
-  {
-    id: "down-arrow",
-    x: -1370,
-    y: -318,
-    size: 86,
-    rotate: 4,
-  },
-  {
-    id: "vertical-zigzag",
-    x: -1110,
-    y: -270,
-    size: 88,
-    rotate: -5,
-  },
-  {
-    id: "peach-coil",
-    x: -1105,
-    y: 50,
-    size: 86,
-    rotate: 8,
-  },
-  {
-    id: "sky-coil",
-    x: -1050,
-    y: 330,
-    size: 88,
-    rotate: -6,
-  },
-  {
-    id: "paper-plane",
-    x: -850,
-    y: -155,
-    size: 86,
-    rotate: -6,
-  },
-  {
-    id: "wavy-underline",
-    x: -1275,
-    y: -115,
-    size: 82,
-    rotate: -3,
-  },
-
-  // ---------------------------------------------------------------------------
-  // EAST QUADRANTS: Hearts & sparks (14 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "heart-burst",
-    x: 713,
-    y: -213,
-    size: 92,
-    rotate: -8,
-  },
-  {
-    id: "sparkle-four",
-    x: 727,
-    y: 40,
-    size: 84,
-    rotate: 7,
-  },
-  {
-    id: "double-hearts",
-    x: 734,
-    y: 270,
-    size: 88,
-    rotate: 10,
-  },
-  {
-    id: "crown-rays",
-    x: 825,
-    y: -325,
-    size: 88,
-    rotate: 9,
-  },
-  {
-    id: "six-star",
-    x: 850,
-    y: 140,
-    size: 88,
-    rotate: -6,
-  },
-  {
-    id: "bowtie-loop",
-    x: 795,
-    y: 410,
-    size: 86,
-    rotate: -7,
-  },
-  {
-    id: "solid-star",
-    x: 780,
-    y: -545,
-    size: 84,
-    rotate: 12,
-  },
-  {
-    id: "heart-chevron",
-    x: 1065,
-    y: -335,
-    size: 86,
-    rotate: -8,
-  },
-  {
-    id: "sparkle-cross",
-    x: 1110,
-    y: -80,
-    size: 86,
-    rotate: 6,
-  },
-  {
-    id: "triple-heart-swirl",
-    x: 1085,
-    y: 175,
-    size: 94,
-    rotate: -5,
-  },
-  {
-    id: "star-outline",
-    x: 1035,
-    y: 425,
-    size: 88,
-    rotate: 8,
-  },
-  {
-    id: "crosshair-burst",
-    x: 1255,
-    y: 55,
-    size: 86,
-    rotate: -6,
-  },
-  {
-    id: "party-popper",
-    x: 840,
-    y: -150,
-    size: 88,
-    rotate: -5,
-  },
-  {
-    id: "crown",
-    x: 1245,
-    y: -225,
-    size: 84,
-    rotate: 6,
-  },
-
-  // ---------------------------------------------------------------------------
-  // SOUTH QUADRANTS: Symbols & marks (14 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "lightning-bolt",
-    x: -276,
-    y: 543,
-    size: 80,
-    rotate: -9,
-  },
-  {
-    id: "asterisk",
-    x: -550,
-    y: 985,
-    size: 76,
-    rotate: 11,
-  },
-  {
-    id: "diamond",
-    x: 598,
-    y: 914,
-    size: 78,
-    rotate: 7,
-  },
-  {
-    id: "question-mark",
-    x: -435,
-    y: 535,
-    size: 86,
-    rotate: -8,
-  },
-  {
-    id: "exclamation-mark",
-    x: 440,
-    y: 535,
-    size: 86,
-    rotate: 9,
-  },
-  {
-    id: "anger-mark",
-    x: -330,
-    y: 715,
-    size: 86,
-    rotate: -6,
-  },
-  {
-    id: "circle-ring",
-    x: 335,
-    y: 715,
-    size: 82,
-    rotate: -7,
-  },
-  {
-    id: "hashtag",
-    x: 0,
-    y: 825,
-    size: 86,
-    rotate: 5,
-  },
-  {
-    id: "triangle",
-    x: -713,
-    y: 950,
-    size: 84,
-    rotate: 8,
-  },
-  {
-    id: "diagonal-hatch",
-    x: 635,
-    y: 675,
-    size: 86,
-    rotate: -5,
-  },
-  {
-    id: "trophy",
-    x: -175,
-    y: 625,
-    size: 82,
-    rotate: -4,
-  },
-  {
-    id: "rocket",
-    x: -215,
-    y: 850,
-    size: 84,
-    rotate: 4,
-  },
-  {
-    id: "speech-bubble",
-    x: 225,
-    y: 850,
-    size: 82,
-    rotate: -4,
-  },
-  {
-    id: "checkmark",
-    x: 525,
-    y: 835,
-    size: 76,
-    rotate: 5,
-  },
-
-  // ---------------------------------------------------------------------------
-  // SOUTH-EAST QUADRANT: Cats & kitties (6 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "banana-cat",
-    x: 901,
-    y: 601,
-    size: 104,
-    rotate: -6,
-  },
-  {
-    id: "banana-cat-sunglasses",
-    x: 1080,
-    y: 557,
-    size: 104,
-    rotate: 5,
-  },
-  {
-    id: "flame-cat",
-    x: 1223,
-    y: 626,
-    size: 108,
-    rotate: -4,
-  },
-  {
-    id: "popcorn-cat",
-    x: 930,
-    y: 772,
-    size: 106,
-    rotate: -5,
-  },
-  {
-    id: "dumpling-cat",
-    x: 1118,
-    y: 814,
-    size: 108,
-    rotate: 5,
-  },
-  {
-    id: "juice-box-cat",
-    x: 1242,
-    y: 765,
-    size: 108,
-    rotate: -6,
-  },
-
-  // ---------------------------------------------------------------------------
-  // SOUTH-WEST QUADRANT: Characters (12 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "spider-man",
-    x: -1250,
-    y: 775,
-    size: 112,
-    rotate: -5,
-  },
-  {
-    id: "pink-dino",
-    x: -1065,
-    y: 760,
-    size: 110,
-    rotate: 6,
-  },
-  {
-    id: "stitch",
-    x: -880,
-    y: 780,
-    size: 120,
-    rotate: -4,
-  },
-  {
-    id: "little-green-alien",
-    x: -1264,
-    y: 579,
-    size: 126,
-    rotate: 5,
-  },
-  {
-    id: "woody-wink",
-    x: -860,
-    y: 576,
-    size: 118,
-    rotate: -5,
-  },
-  {
-    id: "snoopy",
-    x: -1123,
-    y: 542,
-    size: 104,
-    rotate: -7,
-  },
-  {
-    id: "pingu",
-    x: -1325,
-    y: 877,
-    size: 96,
-    rotate: 8,
-  },
-  {
-    id: "totoro",
-    x: -777,
-    y: 673,
-    size: 118,
-    rotate: -4,
-  },
-  {
-    id: "perry-the-platypus",
-    x: -1363,
-    y: 694,
-    size: 103,
-    rotate: -7,
-  },
-  {
-    id: "gromit",
-    x: -995,
-    y: 582,
-    size: 94,
-    rotate: 4,
-  },
-  {
-    id: "moomin",
-    x: -1120,
-    y: 908,
-    size: 98,
-    rotate: -4,
-  },
-  {
-    id: "pink-croc-gold-star",
-    x: -920,
-    y: 926,
-    size: 104,
-    rotate: 5,
-  },
-
-  // ---------------------------------------------------------------------------
-  // NORTH-EAST QUADRANT: School & desk accessories (13 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "pencil-sharpener",
-    x: 560,
-    y: -855,
-    size: 98,
-    rotate: -6,
-  },
-  {
-    id: "crayon-box",
-    x: 755,
-    y: -865,
-    size: 108,
-    rotate: 5,
-  },
-  {
-    id: "yellow-pencil",
-    x: 960,
-    y: -865,
-    size: 104,
-    rotate: -6,
-  },
-  {
-    id: "blue-crayon",
-    x: 1155,
-    y: -860,
-    size: 104,
-    rotate: 6,
-  },
-  {
-    id: "highlighter",
-    x: 1335,
-    y: -835,
-    size: 102,
-    rotate: -5,
-  },
-  {
-    id: "spiral-notebook",
-    x: 680,
-    y: -690,
-    size: 104,
-    rotate: -5,
-    marginNote: "School & desk kit",
-    noteSide: "left",
-  },
-  {
-    id: "book-stack",
-    x: 865,
-    y: -715,
-    size: 108,
-    rotate: 4,
-  },
-  {
-    id: "open-book",
-    x: 1215,
-    y: -700,
-    size: 108,
-    rotate: -4,
-  },
-  {
-    id: "tiny-paperclip",
-    x: 1195,
-    y: -448,
-    size: 82,
-    rotate: -7,
-  },
-  {
-    id: "school-backpack",
-    x: 1355,
-    y: -645,
-    size: 108,
-    rotate: 5,
-  },
-  {
-    id: "school-eraser",
-    x: 945,
-    y: -555,
-    size: 98,
-    rotate: 6,
-  },
-  {
-    id: "wooden-ruler",
-    x: 1125,
-    y: -545,
-    size: 104,
-    rotate: -5,
-  },
-  {
-    id: "craft-scissors",
-    x: 1315,
-    y: -475,
-    size: 104,
-    rotate: 6,
-  },
-
-  // ---------------------------------------------------------------------------
-  // NORTH-WEST QUADRANT: Food & snacks (7 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "pizza",
-    x: -1235,
-    y: -835,
-    size: 106,
-    rotate: -6,
-  },
-  {
-    id: "iced-coffee",
-    x: -1025,
-    y: -860,
-    size: 98,
-    rotate: -4,
-  },
-  {
-    id: "burger",
-    x: -825,
-    y: -845,
-    size: 104,
-    rotate: 5,
-    marginNote: "Fresh food & snacks",
-    noteSide: "top",
-  },
-  {
-    id: "french-fries",
-    x: -1275,
-    y: -645,
-    size: 102,
-    rotate: 4,
-  },
-  {
-    id: "sandwich",
-    x: -1055,
-    y: -635,
-    size: 100,
-    rotate: -4,
-  },
-  {
-    id: "pastry",
-    x: -795,
-    y: -650,
-    size: 100,
-    rotate: 6,
-  },
-  {
-    id: "glazed-donut",
-    x: -1185,
-    y: -480,
-    size: 94,
-    rotate: 6,
-  },
-  // ---------------------------------------------------------------------------
-  // FAR SOUTH QUADRANT: Games (8 stickers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "game-coin",
-    x: -355,
-    y: 995,
-    size: 76,
-    rotate: -7,
-  },
-  {
-    id: "game-coral-key",
-    x: 340,
-    y: 985,
-    size: 82,
-    rotate: 8,
-  },
-  {
-    id: "game-coin-stack",
-    x: -485,
-    y: 1140,
-    size: 80,
-    rotate: 4,
-  },
-  {
-    id: "game-mint-gem",
-    x: -165,
-    y: 1110,
-    size: 78,
-    rotate: -5,
-  },
-  {
-    id: "game-xp-badge",
-    x: 135,
-    y: 1145,
-    size: 76,
-    rotate: 5,
-  },
-  {
-    id: "game-reward-chest",
-    x: 445,
-    y: 1125,
-    size: 84,
-    rotate: -4,
-  },
-  {
-    id: "chess-knight",
-    x: -85,
-    y: 980,
-    size: 94,
-    rotate: -6,
-  },
-  {
-    id: "ludo-die",
-    x: 100,
-    y: 988,
-    size: 96,
-    rotate: 4,
-  },
-  // FAR NORTH QUADRANT: Music (6 stickers)
-  {
-    id: "headphones",
-    x: -170,
-    y: -1080,
-    size: 96,
-    rotate: -7,
-  },
-  {
-    id: "cassette",
-    x: -35,
-    y: -1140,
-    size: 90,
-    rotate: 5,
-  },
-  {
-    id: "vinyl-record",
-    x: 158,
-    y: -1110,
-    size: 100,
-    rotate: 6,
-  },
-  {
-    id: "electric-guitar",
-    x: -211,
-    y: -920,
-    size: 102,
-    rotate: -7,
-  },
-  {
-    id: "microphone",
-    x: 172,
-    y: -965,
-    size: 91,
-    rotate: 6,
-  },
-  {
-    id: "music-notes",
-    x: -322,
-    y: -1068,
-    size: 82,
-    rotate: -8,
-  },
-  // SOUTHEAST: Sports (6 stickers)
-  {
-    id: "badminton",
-    x: 708,
-    y: 975,
-    size: 96,
-    rotate: -6,
-  },
-  {
-    id: "football",
-    x: 870,
-    y: 972,
-    size: 90,
-    rotate: 5,
-  },
-  {
-    id: "table-tennis",
-    x: 1125,
-    y: 1015,
-    size: 91,
-    rotate: 5,
-  },
-  {
-    id: "cricket-bat",
-    x: 750,
-    y: 1112,
-    size: 102,
-    rotate: -3,
-  },
-  {
-    id: "cricket-ball",
-    x: 874,
-    y: 1140,
-    size: 77,
-    rotate: -6,
-  },
-  {
-    id: "cricket-stumps",
-    x: 1004,
-    y: 1126,
-    size: 98,
-    rotate: 4,
-  },
-  // FAR NORTHEAST: Retro Tech
-  { id: "crt-monitor", x: 947, y: -1080, size: 116, rotate: -5 },
-  { id: "mechanical-keyboard", x: 1120, y: -1102, size: 108, rotate: 5 },
-  { id: "wired-mouse", x: 1260, y: -1035, size: 90, rotate: 8 },
-  { id: "floppy-disk", x: 752, y: -1070, size: 87, rotate: -8 },
-  { id: "instant-camera", x: 586, y: -1038, size: 100, rotate: 5 },
-  // NORTHWEST: Food & snacks
-  { id: "ramen-bowl", x: -1288, y: -1031, size: 112, rotate: -5 },
-  { id: "onigiri", x: -1105, y: -1048, size: 92, rotate: 6 },
-  { id: "strawberry", x: -932, y: -1018, size: 83, rotate: -9 },
-  { id: "fried-egg", x: -752, y: -1038, size: 88, rotate: 6 },
-  { id: "soft-serve-cone", x: -966, y: -434, size: 98, rotate: -9 },
-  // NORTH: Nature & weather
-  { id: "potted-cactus", x: -510, y: -953, size: 102, rotate: -4 },
-  { id: "monstera-leaf", x: -494, y: -731, size: 89, rotate: -12 },
-  { id: "snail", x: -33, y: -822, size: 101, rotate: 3 },
-  { id: "butterfly", x: 390, y: -829, size: 90, rotate: 8 },
-  { id: "crescent-moon", x: 505, y: -597, size: 93, rotate: -6 },
-  // SOUTH: Symbols & marks
-  { id: "torn-masking-tape", x: -503, y: 833, size: 103, rotate: -8 },
-  { id: "map-pin", x: 176, y: 677, size: 89, rotate: 6 },
-  { id: "hand-drawn-x", x: -123, y: 744, size: 78, rotate: -6 },
-  { id: "corner-brackets", x: 502, y: 710, size: 91, rotate: 3 },
-  // WEST: Arrows & flow
-  { id: "dotted-trail", x: -1215, y: 204, size: 98, rotate: -6 },
-] as const;
+const RAW_PLACEMENTS: readonly PlacementTuple[] = [
+  ["snowman", -185, -270, 111, -7, -284, "Click a sticker to customize", "left"],
+  ["snowflake", 177, -277, 89, 13, -290],
+  ["knitted-mitten", 365, -199, 101, 13, undefined, "Recolor from the dock below", "bottom"],
+  ["bobble-hat", -420, -65, 105, -15],
+  ["winter-robin", -416, 122, 108, 5],
+  ["ice-skate", 422, 103, 112, -9],
+  ["wooden-sled", -168, 224, 113, -6, 260, "Drag paper to explore", "left"],
+  ["hot-cocoa", 180, 219, 110, 8, 262],
+  ["baby-squid", -189, -430, 88, -7, -578],
+  ["flapjack-octopus", 155, -439, 96, 6, -579],
+  ["seahorse", 311, -452, 106, 7],
+  ["sea-turtle", -370, -577, 110, -6],
+  ["red-crab", -210, 443, 106, -5, 565],
+  ["pink-jellyfish", 372, 438, 110, 7],
+  ["dolphin", -392, 410, 112, -6],
+  ["pearl-clam", 0, 505, 104, 5, 585],
+  ["striped-fish", 198, 403, 106, 6, 569],
+  ["conch-shell", -342, -458, 81, -5],
+  ["shrimp", -627, -415, 78, 8],
+  ["starfish", 654, -378, 80, -9],
+  ["sea-bubble", 635, 306, 66, 5],
+  ["red-octopus", 539, 449, 94, 6],
+  ["scallop-shell", 326, 537, 78, -7],
+  ["blue-minnow", -643, 423, 78, -8],
+  ["puffy-cloud", -210, -572, 84, -6],
+  ["sun-burst", 0, -580, 86, 8],
+  ["flower-yellow", 215, -566, 78, 10],
+  ["flower-red", -520, -475, 84, -9],
+  ["ocean-waves", 525, -470, 94, 5],
+  ["splash-drops", -350, -665, 86, -7],
+  ["triple-zigzag", 355, -665, 88, 6],
+  ["scalloped-wave", -636, -553, 94, -4],
+  ["spiky-grass", 225, -815, 90, 4],
+  ["earth", 140, -650, 110, -5],
+  ["mushroom", -175, -790, 88, -5],
+  ["sleepy-fox", -365, -835, 92, 4],
+  ["curly-arrow", -725, -225, 92, 9],
+  ["spiral", -742, 50, 84, -8],
+  ["loop-arrow-orange", -706, 285, 88, -11],
+  ["loop-ribbon", -820, -330, 90, -6],
+  ["square-spiral", -845, 145, 86, 5],
+  ["zigzag-scribble", -790, 410, 86, -8],
+  ["down-arrow", -1370, -318, 86, 4],
+  ["vertical-zigzag", -1110, -270, 88, -5],
+  ["peach-coil", -1105, 50, 86, 8],
+  ["sky-coil", -1050, 330, 88, -6],
+  ["paper-plane", -850, -155, 86, -6],
+  ["wavy-underline", -1275, -115, 82, -3],
+  ["heart-burst", 713, -213, 92, -8],
+  ["sparkle-four", 727, 40, 84, 7],
+  ["double-hearts", 734, 270, 88, 10],
+  ["crown-rays", 825, -325, 88, 9],
+  ["six-star", 850, 140, 88, -6],
+  ["bowtie-loop", 795, 410, 86, -7],
+  ["solid-star", 780, -545, 84, 12],
+  ["heart-chevron", 1065, -335, 86, -8],
+  ["sparkle-cross", 1110, -80, 86, 6],
+  ["triple-heart-swirl", 1085, 175, 94, -5],
+  ["star-outline", 1035, 425, 88, 8],
+  ["crosshair-burst", 1255, 55, 86, -6],
+  ["party-popper", 840, -150, 88, -5],
+  ["crown", 1245, -225, 84, 6],
+  ["lightning-bolt", -276, 543, 80, -9],
+  ["asterisk", -550, 985, 76, 11],
+  ["diamond", 598, 914, 78, 7],
+  ["question-mark", -435, 535, 86, -8],
+  ["exclamation-mark", 440, 535, 86, 9],
+  ["anger-mark", -330, 715, 86, -6],
+  ["circle-ring", 335, 715, 82, -7],
+  ["hashtag", 0, 825, 86, 5],
+  ["triangle", -713, 950, 84, 8],
+  ["diagonal-hatch", 635, 675, 86, -5],
+  ["trophy", -175, 625, 82, -4],
+  ["rocket", -215, 850, 84, 4],
+  ["speech-bubble", 225, 850, 82, -4],
+  ["checkmark", 525, 835, 76, 5],
+  ["banana-cat", 901, 601, 104, -6],
+  ["banana-cat-sunglasses", 1080, 557, 104, 5],
+  ["flame-cat", 1223, 626, 108, -4],
+  ["popcorn-cat", 930, 772, 106, -5],
+  ["dumpling-cat", 1118, 814, 108, 5],
+  ["juice-box-cat", 1242, 765, 108, -6],
+  ["spider-man", -1250, 775, 112, -5],
+  ["pink-dino", -1065, 760, 110, 6],
+  ["stitch", -880, 780, 120, -4],
+  ["little-green-alien", -1264, 579, 126, 5],
+  ["woody-wink", -860, 576, 118, -5],
+  ["snoopy", -1123, 542, 104, -7],
+  ["pingu", -1325, 877, 96, 8],
+  ["totoro", -777, 673, 118, -4],
+  ["perry-the-platypus", -1363, 694, 103, -7],
+  ["gromit", -995, 582, 94, 4],
+  ["moomin", -1120, 908, 98, -4],
+  ["pink-croc-gold-star", -920, 926, 104, 5],
+  ["pencil-sharpener", 560, -855, 98, -6],
+  ["crayon-box", 755, -865, 108, 5],
+  ["yellow-pencil", 960, -865, 104, -6],
+  ["blue-crayon", 1155, -860, 104, 6],
+  ["highlighter", 1335, -835, 102, -5],
+  ["spiral-notebook", 680, -690, 104, -5, undefined, "School & desk kit", "left"],
+  ["book-stack", 865, -715, 108, 4],
+  ["open-book", 1215, -700, 108, -4],
+  ["tiny-paperclip", 1195, -448, 82, -7],
+  ["school-backpack", 1355, -645, 108, 5],
+  ["school-eraser", 945, -555, 98, 6],
+  ["wooden-ruler", 1125, -545, 104, -5],
+  ["craft-scissors", 1315, -475, 104, 6],
+  ["pizza", -1235, -835, 106, -6],
+  ["iced-coffee", -1025, -860, 98, -4],
+  ["burger", -825, -845, 104, 5, undefined, "Fresh food & snacks", "top"],
+  ["french-fries", -1275, -645, 102, 4],
+  ["sandwich", -1055, -635, 100, -4],
+  ["pastry", -795, -650, 100, 6],
+  ["glazed-donut", -1185, -480, 94, 6],
+  ["game-coin", -355, 995, 76, -7],
+  ["game-coral-key", 340, 985, 82, 8],
+  ["game-coin-stack", -485, 1140, 80, 4],
+  ["game-mint-gem", -165, 1110, 78, -5],
+  ["game-xp-badge", 135, 1145, 76, 5],
+  ["game-reward-chest", 445, 1125, 84, -4],
+  ["chess-knight", -85, 980, 94, -6],
+  ["ludo-die", 100, 988, 96, 4],
+  ["headphones", -170, -1080, 96, -7],
+  ["cassette", -35, -1140, 90, 5],
+  ["vinyl-record", 158, -1110, 100, 6],
+  ["electric-guitar", -211, -920, 102, -7],
+  ["microphone", 172, -965, 91, 6],
+  ["music-notes", -322, -1068, 82, -8],
+  ["badminton", 708, 975, 96, -6],
+  ["football", 870, 972, 90, 5],
+  ["table-tennis", 1125, 1015, 91, 5],
+  ["cricket-bat", 750, 1112, 102, -3],
+  ["cricket-ball", 874, 1140, 77, -6],
+  ["cricket-stumps", 1004, 1126, 98, 4],
+  ["crt-monitor", 947, -1080, 116, -5],
+  ["mechanical-keyboard", 1120, -1102, 108, 5],
+  ["wired-mouse", 1260, -1035, 90, 8],
+  ["floppy-disk", 752, -1070, 87, -8],
+  ["instant-camera", 586, -1038, 100, 5],
+  ["ramen-bowl", -1288, -1031, 112, -5],
+  ["onigiri", -1105, -1048, 92, 6],
+  ["strawberry", -932, -1018, 83, -9],
+  ["fried-egg", -752, -1038, 88, 6],
+  ["soft-serve-cone", -966, -434, 98, -9],
+  ["potted-cactus", -510, -953, 102, -4],
+  ["monstera-leaf", -494, -731, 89, -12],
+  ["snail", -33, -822, 101, 3],
+  ["butterfly", 390, -829, 90, 8],
+  ["crescent-moon", 505, -597, 93, -6],
+  ["torn-masking-tape", -503, 833, 103, -8],
+  ["map-pin", 176, 677, 89, 6],
+  ["hand-drawn-x", -123, 744, 78, -6],
+  ["corner-brackets", 502, 710, 91, 3],
+  ["dotted-trail", -1215, 204, 98, -6],
+];
 
 export interface ResolvedCanvasStickerPlacement extends CanvasStickerPlacement {
   category: StickerCategory;
 }
 
-export const canvasPlacements: readonly ResolvedCanvasStickerPlacement[] =
-  stickerPlacements.map((placement) => ({
-    ...placement,
-    x: Math.round(placement.x * CANVAS_SPREAD),
-    y: Math.round(placement.y * CANVAS_SPREAD),
-    mobileY:
-      placement.mobileY === undefined
-        ? undefined
-        : Math.round(placement.mobileY * CANVAS_SPREAD),
-    category: findStickerMeta(placement.id)?.category ?? "ocean",
-  }));
+export const canvasPlacements: readonly ResolvedCanvasStickerPlacement[] = RAW_PLACEMENTS.map(
+  ([id, x, y, size, rotate, mobileY, marginNote, noteSide]) => ({
+    id,
+    x: Math.round(x * CANVAS_SPREAD),
+    y: Math.round(y * CANVAS_SPREAD),
+    ...(mobileY !== undefined ? { mobileY: Math.round(mobileY * CANVAS_SPREAD) } : {}),
+    size,
+    rotate,
+    ...(marginNote !== undefined ? { marginNote } : {}),
+    ...(noteSide !== undefined ? { noteSide } : {}),
+    category: findStickerMeta(id)?.category ?? "ocean",
+  }),
+);
 
 const canvasPlacementById = new Map<string, ResolvedCanvasStickerPlacement>(
   canvasPlacements.map((item) => [item.id, item]),
 );
 
-export function clampCanvasStickerOffsetY(
-  placement: CanvasStickerPlacement,
-  offsetY: number,
-) {
-  // A saved drag offset must keep the sticker on the sheet at either breakpoint.
+export function clampCanvasStickerOffsetY(placement: CanvasStickerPlacement, offsetY: number) {
   const mobileY = placement.mobileY ?? placement.y;
   const min = -CANVAS_WORLD.halfHeight - Math.min(placement.y, mobileY);
   const max = CANVAS_WORLD.halfHeight - Math.max(placement.y, mobileY);
   return Math.min(Math.max(offsetY, min), max);
 }
 
-export function findCanvasPlacement(
-  id: string,
-): ResolvedCanvasStickerPlacement | undefined {
+export function findCanvasPlacement(id: string): ResolvedCanvasStickerPlacement | undefined {
   return canvasPlacementById.get(id);
 }

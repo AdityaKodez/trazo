@@ -1,5 +1,3 @@
-import type { StickerDef } from "trazo";
-
 export type PaletteId =
   | "ink"
   | "mix"
@@ -18,91 +16,37 @@ export interface PaletteOption {
   kind: "ink" | "mix" | "swatch";
 }
 
-export const INK_HEX = "#1f1e1b";
+const INK_HEX = "#1f1e1b";
+
+export const MIX_GRADIENT =
+  "conic-gradient(from 210deg, #ef4444, #f97316, #eab308, #16a34a, #38bdf8, #2563eb, #ec4899, #ef4444)";
 
 export const paletteOptions: readonly PaletteOption[] = [
-  {
-    id: "mix",
-    label: "Original colors",
-    hex: "#f97316",
-    kind: "mix",
-  },
-  {
-    id: "ink",
-    label: "Default ink",
-    hex: INK_HEX,
-    kind: "ink",
-  },
-  {
-    id: "coral",
-    label: "Coral",
-    hex: "#ef4444",
-    kind: "swatch",
-  },
-  {
-    id: "tangerine",
-    label: "Tangerine",
-    hex: "#f97316",
-    kind: "swatch",
-  },
-  {
-    id: "sunny",
-    label: "Sunny",
-    hex: "#eab308",
-    kind: "swatch",
-  },
-  {
-    id: "grass",
-    label: "Grass",
-    hex: "#16a34a",
-    kind: "swatch",
-  },
-  {
-    id: "sky",
-    label: "Sky",
-    hex: "#38bdf8",
-    kind: "swatch",
-  },
-  {
-    id: "cobalt",
-    label: "Cobalt",
-    hex: "#2563eb",
-    kind: "swatch",
-  },
-  {
-    id: "pink",
-    label: "Pink",
-    hex: "#ec4899",
-    kind: "swatch",
-  },
+  { id: "mix", label: "Original colors", hex: "#f97316", kind: "mix" },
+  { id: "ink", label: "Default ink", hex: INK_HEX, kind: "ink" },
+  { id: "coral", label: "Coral", hex: "#ef4444", kind: "swatch" },
+  { id: "tangerine", label: "Tangerine", hex: "#f97316", kind: "swatch" },
+  { id: "sunny", label: "Sunny", hex: "#eab308", kind: "swatch" },
+  { id: "grass", label: "Grass", hex: "#16a34a", kind: "swatch" },
+  { id: "sky", label: "Sky", hex: "#38bdf8", kind: "swatch" },
+  { id: "cobalt", label: "Cobalt", hex: "#2563eb", kind: "swatch" },
+  { id: "pink", label: "Pink", hex: "#ec4899", kind: "swatch" },
 ] as const;
 
+const paletteById = new Map<PaletteId, PaletteOption>(
+  paletteOptions.map((item) => [item.id, item]),
+);
+
 export function findPaletteOption(id: PaletteId): PaletteOption {
-  return paletteOptions.find((item) => item.id === id) ?? paletteOptions[0];
+  return paletteById.get(id) ?? paletteOptions[0];
 }
 
-/**
- * Returns a concrete hex color override for single-color palettes,
- * or `undefined` in default multi-color ("mix") mode so stickers render their native layers.
- */
 export function resolveStickerColor(paletteId: PaletteId): string | undefined {
-  if (paletteId === "mix") {
-    return undefined;
-  }
-  if (paletteId === "ink") {
-    return INK_HEX;
-  }
-  const swatch = paletteOptions.find((item) => item.id === paletteId);
-  return swatch?.hex ?? INK_HEX;
+  if (paletteId === "mix") return undefined;
+  if (paletteId === "ink") return INK_HEX;
+  return paletteById.get(paletteId)?.hex ?? INK_HEX;
 }
 
-/**
- * Returns a concrete hex color for any sticker under the active palette mode.
- * Never returns a CSS variable so canvas PNG exports and copied SVG snippets always resolve.
- */
-export function resolveStickerHex(
-  def: StickerDef,
-  paletteId: PaletteId,
-): string {
-  return resolveStickerColor(paletteId) ?? def.mixColor;
+export function resolveDisplayColor(paletteId: PaletteId): string | undefined {
+  return paletteId === "ink" ? "var(--scribble-ink)" : resolveStickerColor(paletteId);
 }

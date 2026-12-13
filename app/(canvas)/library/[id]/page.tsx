@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-html-link-for-pages */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findStickerMeta, STICKER_COUNT, trazoCatalogMeta } from "trazo/meta";
 
@@ -105,9 +105,9 @@ export default async function StickerDetailPage({
             ))}
           </ul>
           <p>
-            <a href="/library">
+            <Link href="/library">
               Browse all {STICKER_COUNT} Trazo crayon SVG stickers
-            </a>
+            </Link>
           </p>
         </nav>
       </article>
