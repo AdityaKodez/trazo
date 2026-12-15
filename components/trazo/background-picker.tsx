@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { m, useReducedMotion } from "motion/react";
 
 import {
@@ -26,23 +26,17 @@ import { cn } from "@/lib/utils";
 const enterSpring = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
 
 export function BackgroundPicker() {
-  const storedBackgroundId = useCanvasBackground();
+  const backgroundId = useCanvasBackground();
   const locale = useLocale();
-  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(() =>
     Math.max(0, backgroundOptions.findIndex((item) => item.id === "default")),
   );
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduceMotion = useReducedMotion();
-  const backgroundId = mounted ? storedBackgroundId : "default";
   const t = getMessages(locale);
   const active = findBackgroundOption(backgroundId);
   const activeLabel = t.background[active.id as BackgroundId];
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {

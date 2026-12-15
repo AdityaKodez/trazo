@@ -13,24 +13,12 @@ import { HomeView } from "@/components/trazo/home-view";
 import { LOCATE_SHAKE_DELAY_MS, useTrazoActions, useTrazoCanvasState, type StickerOffset } from "@/components/trazo/trazo-experience";
 import { CANVAS_SHOWCASE_CATEGORY, CANVAS_WORLD, canvasPlacements, canvasZones, clampCanvasStickerOffsetY, type ResolvedCanvasStickerPlacement } from "@/config/canvas";
 import { canvasPositionStyle, getCanvasViewportLayout } from "@/config/canvas-viewport";
-import { getMessages } from "@/config/i18n/messages";
-import { getLocalizedStickerName } from "@/config/i18n/stickers";
-import { resolveStickerColor } from "@/config/palette";
-import {
-  canvasTestimonials,
-  type CanvasTestimonial,
-} from "@/config/testimonials";
-import {
-  playStickerPeelSound,
-  playStickerPlaceSound,
-  unlockAudioContext,
-} from "@/lib/sound";
-import {
-  getLoadedSticker,
-  loadCategories,
-  useStickerLoaderVersion,
-} from "@/lib/sticker-loader";
 import { findBackgroundOption } from "@/config/background";
+import { getMessages } from "@/config/i18n/messages";
+import { resolveDisplayColor } from "@/config/palette";
+import { canvasTestimonials, type CanvasTestimonial } from "@/config/testimonials";
+import { playStickerPeelSound, playStickerPlaceSound, unlockAudioContext } from "@/lib/sound";
+import { getLoadedSticker, loadCategories, useStickerLoaderVersion } from "@/lib/sticker-loader";
 import { syncCanvasBackground, useCanvasBackground } from "@/lib/use-canvas-background";
 import { useLocale } from "@/lib/use-locale";
 import { cn } from "@/lib/utils";
@@ -276,253 +264,14 @@ const CanvasZoneLabel = memo(function CanvasZoneLabel({ zoneId }: { zoneId: Stic
   );
 });
 
-/**
- * Leaf component for localized per-sticker accessible label, hover pill, and
- * handwritten margin note so switching locale never busts memo(CanvasSticker).
- */
-const CanvasStickerLabels = memo(function CanvasStickerLabels({
-  def,
-  placement,
-  labelId,
-}: {
-  def: StickerDef;
-  placement: ResolvedCanvasStickerPlacement;
-  labelId: string;
-}) {
-  const locale = useLocale();
-  const t = getMessages(locale).canvas;
-  const isCjk = locale !== "en";
-  const displayName = getLocalizedStickerName(def, locale);
-  const inspectAriaLabel = t.inspectStickerAriaLabel(displayName);
-  const marginNoteText = placement.marginNote
-    ? (t.marginNotes[placement.id] ?? placement.marginNote)
-    : undefined;
-
-  return (
-    <>
-      <span id={labelId} className="sr-only">
-        {inspectAriaLabel}
-      </span>
-
-      {/* Origin-aware springy hover / focus / locate name pill (hidden while peeled) */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-6 left-1/2 z-20 hidden -translate-x-1/2 translate-y-1.5 scale-95 whitespace-nowrap rounded-full bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-zinc-50 opacity-0 shadow-sm ring-1 ring-white/10 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-data-[located=true]:translate-y-0 group-data-[located=true]:scale-100 group-data-[located=true]:opacity-100 group-data-[peeled=true]:opacity-0 sm:block"
-      >
-        {displayName}
-      </span>
-
-      {/* Handwritten margin note on key stickers (hidden while peeled or moved) */}
-      {marginNoteText ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute hidden whitespace-nowrap leading-none text-muted-foreground/80 transition-[color,opacity] duration-150 group-data-[peeled=true]:opacity-0 group-data-[moved=true]:opacity-0 sm:block sm:group-hover:text-foreground",
-            isCjk ? "text-xs font-medium" : "font-hand text-[13.5px] font-medium",
-            placement.noteSide === "top" &&
-              "-top-5 left-1/2 -translate-x-1/2",
-            placement.noteSide === "bottom" &&
-              "-bottom-5 left-1/2 -translate-x-1/2 sm:group-hover:opacity-0 sm:group-data-[located=true]:opacity-0",
-            placement.noteSide === "left" &&
-              "right-full mr-2 top-1/2 -translate-y-1/2",
-            placement.noteSide === "right" &&
-              "left-full ml-2 top-1/2 -translate-y-1/2",
-          )}
-        >
-          {marginNoteText}
-        </span>
-      ) : null}
-    </>
-  );
-});
-
-interface CanvasStickerProps {
-  placement: ResolvedCanvasStickerPlacement;
-  def: StickerDef;
-  index: number;
-  isInitialRing: boolean;
-  color: string | undefined;
-  offset: StickerOffset | undefined;
-  isShaking: boolean;
-  isHighlighted: boolean;
-  isPeeled: boolean;
-  isSettling: boolean;
-  isResetting: boolean;
-  reduceMotion: boolean | null;
-  onFocusSticker: (
-    placement: ResolvedCanvasStickerPlacement,
-    event: FocusEvent<HTMLButtonElement>,
-  ) => void;
-  onPointerDownSticker: (
-    placement: ResolvedCanvasStickerPlacement,
-    event: PointerEvent<HTMLButtonElement>,
-    outerEl: HTMLDivElement | null,
-    btnEl: HTMLButtonElement | null,
-  ) => void;
-  onClickSticker: (id: string) => void;
-}
-
-const CanvasSticker = memo(function CanvasSticker({
-  placement,
-  def,
-  index,
-  isInitialRing,
-  color: stickerColor,
-  offset,
-  isShaking,
-  isHighlighted,
-  isPeeled,
-  isSettling,
-  isResetting,
-  reduceMotion,
-  onFocusSticker,
-  onPointerDownSticker,
-  onClickSticker,
-}: CanvasStickerProps) {
-  const outerRef = useRef<HTMLDivElement | null>(null);
-  const btnRef = useRef<HTMLButtonElement | null>(null);
-
-  const worldX = placement.x + (offset?.x ?? 0);
-  const worldY = placement.y + (offset?.y ?? 0);
-  const mobileY =
-    placement.mobileY === undefined
-      ? undefined
-      : (placement.mobileY + (offset?.y ?? 0)) * mobileCanvasLayout.y;
-  const radialDist = Math.hypot(placement.x, placement.y);
-  const staggerDelayMs = Math.round(
-    Math.min(420, (radialDist / 1150) * 340 + (index % 5) * 16),
-  );
-  const hoverTilt = placement.rotate + (placement.rotate >= 0 ? -8 : 8);
-  const labelId = `canvas-sticker-label-${placement.id}`;
-  const isMoved = Boolean(offset);
-
-  const buttonStyle = {
-    "--sticker-rot": `${placement.rotate}deg`,
-    "--sticker-hover-rot": `${hoverTilt}deg`,
-  } as CSSProperties;
-
-  const enterStyle = isInitialRing
-    ? ({ "--enter-delay": `${staggerDelayMs}ms` } as CSSProperties)
-    : undefined;
-
-  const wrapperZIndex = isPeeled ? 60 : offset ? Math.min(40, 10 + offset.z) : undefined;
-
-  return (
-    <div
-      ref={outerRef}
-      style={{
-        ...canvasPositionStyle(worldX, worldY, mobileY),
-        zIndex: wrapperZIndex,
-      }}
-      className={cn(
-        "canvas-positioned absolute left-0 top-0 w-max",
-        isPeeled && "will-change-transform",
-        isResetting && !reduceMotion && "canvas-sticker-resetting",
-      )}
-    >
-      {/* Outer wrapper owns the one-time CSS pop entrance (initial ring) or subtle pan reveal */}
-      <div
-        style={enterStyle}
-        className={
-          reduceMotion
-            ? undefined
-            : isInitialRing
-              ? "canvas-sticker-enter"
-              : "canvas-sticker-reveal"
-        }
-      >
-        {/* Middle wrapper owns transient locate-on-canvas wiggle or drop-settle pop */}
-        <div
-          className={
-            isShaking
-              ? reduceMotion
-                ? "canvas-sticker-pulse"
-                : "canvas-sticker-shake"
-              : isSettling && !reduceMotion
-                ? "canvas-sticker-settle"
-                : undefined
-          }
-        >
-          {/* Inner button owns zero-latency GPU-composited hover, press, and peel-lift physics */}
-          <button
-            ref={btnRef}
-            type="button"
-            data-canvas-sticker-id={def.id}
-            data-located={isHighlighted ? "true" : undefined}
-            data-peeled={isPeeled ? "true" : undefined}
-            data-moved={isMoved ? "true" : undefined}
-            aria-labelledby={labelId}
-            onPointerDown={(event) =>
-              onPointerDownSticker(placement, event, outerRef.current, btnRef.current)
-            }
-            onFocus={(event) => onFocusSticker(placement, event)}
-            onClick={() => onClickSticker(def.id)}
-            style={buttonStyle}
-            className="canvas-sticker-btn group relative flex items-center justify-center rounded-full p-2 outline-none focus-visible:ring-2 focus-visible:ring-foreground/35 sm:p-3"
-          >
-            {isHighlighted ? (
-              <svg
-                viewBox="0 0 120 120"
-                fill="none"
-                aria-hidden="true"
-                className="canvas-locate-sketch pointer-events-none absolute -inset-2 z-0 size-[calc(100%+1rem)] text-foreground/65"
-              >
-                <path
-                  d="M72 11C99 14 113 38 110 66C107 95 83 112 54 110C24 108 8 86 10 57C12 28 34 10 64 10C76 10 86 13 93 18"
-                  pathLength={100}
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : null}
-            <Sticker
-              def={def}
-              size={placement.size}
-              style={canvasStickerSizeStyle(placement.size)}
-              color={stickerColor}
-              className={cn(
-                "canvas-sticker-art pointer-events-none relative z-10 transition-[filter,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                isPeeled
-                  ? "pointer-fine:drop-shadow-[0_18px_22px_rgba(24,23,21,0.22)]"
-                  : "pointer-fine:group-hover:drop-shadow-[0_10px_14px_rgba(0,0,0,0.14)]",
-              )}
-            />
-            <CanvasStickerLabels
-              def={def}
-              placement={placement}
-              labelId={labelId}
-            />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-});
-
 export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   const { openStickerDetail, setStickerOffset } = useTrazoActions();
-  const {
-    paletteId,
-    cameraTarget,
-    locatedSticker,
-    stickerOffsets,
-    isResettingStickers,
-  } = useTrazoCanvasState();
-  const storedBackgroundId = useCanvasBackground();
-  const [backgroundMounted, setBackgroundMounted] = useState(false);
-  useEffect(() => {
-    setBackgroundMounted(true);
-  }, []);
-  const backgroundId = backgroundMounted ? storedBackgroundId : "default";
+  const { paletteId, cameraTarget, locatedSticker, stickerOffsets, isResettingStickers } = useTrazoCanvasState();
+  const backgroundId = useCanvasBackground();
   const background = findBackgroundOption(backgroundId);
-
   useEffect(() => {
-    if (backgroundMounted) {
-      syncCanvasBackground();
-    }
-  }, [backgroundMounted, backgroundId]);
+    syncCanvasBackground();
+  }, [backgroundId]);
   const reduceMotion = useReducedMotion();
   const loaderVersion = useStickerLoaderVersion();
 
@@ -771,10 +520,7 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       role="region"
       aria-roledescription={DEFAULT_CANVAS_MESSAGES.roleDescription ?? "canvas"}
       aria-label={DEFAULT_CANVAS_MESSAGES.regionAriaLabel}
-      onScroll={(event) => {
-        event.currentTarget.scrollLeft = 0;
-        event.currentTarget.scrollTop = 0;
-      }}
+      onScroll={(e) => { e.currentTarget.scrollLeft = 0; e.currentTarget.scrollTop = 0; }}
       className={cn(
         "relative h-dvh w-screen overflow-hidden select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         backgroundId === "default" ? "winter-canvas bg-background" : "bg-transparent",
@@ -785,53 +531,18 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
           ? undefined
           : {
               backgroundColor: background.color,
-              ...(background.dark
-                ? {
-                    ["--background" as string]: "#1c1c1a",
-                    ["--foreground" as string]: "#f4f4f5",
-                    ["--muted-foreground" as string]: "#a5a29c",
-                    ["--scribble-ink" as string]: "#f4f4f5",
-                    color: "#f4f4f5",
-                  }
-                : {
-                    ["--background" as string]: background.color,
-                    ["--foreground" as string]: "#181715",
-                    ["--muted-foreground" as string]: "#686662",
-                    ["--scribble-ink" as string]: "#181715",
-                    color: "#181715",
-                  }),
+              ["--background" as string]: background.dark ? "#1c1c1a" : background.color,
+              color: background.dark ? "#f4f4f5" : "#181715",
+              ["--foreground" as string]: background.dark ? "#f4f4f5" : "#181715",
+              ["--muted-foreground" as string]: background.dark ? "#a5a29c" : "#686662",
+              ["--scribble-ink" as string]: background.dark ? "#f4f4f5" : "#181715",
             }
       }
     >
       <CanvasRegionA11ySync viewportRef={viewportRef} />
-
-      {/* World plane centered at viewport midpoint with spring follow + subtle tactile drag scale & tilt */}
-      <m.div
-        style={{
-          x: cameraX,
-          y: cameraY,
-          scale: reduceMotion ? 1 : paperScale,
-          rotate: reduceMotion ? 0 : paperTilt,
-        }}
-        className="absolute left-1/2 top-1/2 size-0 will-change-transform"
-      >
-        {/* Seamless borderless dot-grid surface extending well beyond pan limits */}
-        <div
-          aria-hidden
-          style={{
-            width: 5600,
-            height: 4000,
-            left: -2800,
-            top: -2000,
-            opacity: backgroundId === "default" ? 1 : background.dark ? 0.22 : 0.45,
-          }}
-          className="paper-dot-grid pointer-events-none absolute"
-        />
-
-        {/* The hero starts with the responsive offset before hydration. */}
-        <div
-          className="absolute left-0 top-[-22px] w-max -translate-x-1/2 -translate-y-1/2 sm:top-[-10px] md:top-0"
-        >
+      <m.div style={{ x: cameraX, y: cameraY, scale: reduceMotion ? 1 : paperScale, rotate: reduceMotion ? 0 : paperTilt }} className={cn("absolute left-1/2 top-1/2 size-0", isDragging && "will-change-transform")}>
+        <div aria-hidden style={{ width: 5600, height: 4000, left: -2800, top: -2000, opacity: backgroundId === "default" ? 1 : background.dark ? 0.22 : 0.45 }} className="paper-dot-grid pointer-events-none absolute" />
+        <div className="absolute left-0 top-[-22px] w-max -translate-x-1/2 -translate-y-1/2 sm:top-[-10px] md:top-0">
           <HomeView npmDownloads={npmDownloads} />
         </div>
         {canvasZones.map((zone) => (
