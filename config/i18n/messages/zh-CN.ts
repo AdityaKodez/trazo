@@ -37,6 +37,18 @@ const zhCN: Messages = {
         : "在 GitHub 上点亮 Star",
     languageTooltip: "切换语言",
     languageMenuAriaLabel: "选择界面语言",
+    backgroundTooltip: "背景",
+    backgroundMenuAriaLabel: "背景颜色",
+    backgroundOptionAriaLabel: (label) => `背景：${label}`,
+  },
+  background: {
+    default: "默认",
+    white: "白色",
+    dark: "深色",
+    cream: "奶油",
+    mint: "薄荷",
+    sky: "天空",
+    rose: "玫瑰",
   },
   dock: {
     navAriaLabel: "画布控制栏",

@@ -33,6 +33,18 @@ export interface Messages {
     starTooltip: (stars: number | null) => string;
     languageTooltip: string;
     languageMenuAriaLabel: string;
+    backgroundTooltip: string;
+    backgroundMenuAriaLabel: string;
+    backgroundOptionAriaLabel: (label: string) => string;
+  };
+  background: {
+    default: string;
+    white: string;
+    dark: string;
+    cream: string;
+    mint: string;
+    sky: string;
+    rose: string;
   };
   dock: {
     navAriaLabel: string;
@@ -249,6 +261,18 @@ export const en: Messages = {
         : "Star on GitHub",
     languageTooltip: "Language",
     languageMenuAriaLabel: "Select language",
+    backgroundTooltip: "Background",
+    backgroundMenuAriaLabel: "Background color",
+    backgroundOptionAriaLabel: (label) => `Background: ${label}`,
+  },
+  background: {
+    default: "Default",
+    white: "White",
+    dark: "Dark",
+    cream: "Cream",
+    mint: "Mint",
+    sky: "Sky",
+    rose: "Rose",
   },
   dock: {
     navAriaLabel: "Canvas controls",

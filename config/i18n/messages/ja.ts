@@ -37,6 +37,18 @@ const ja: Messages = {
         : "GitHub でスターを付ける",
     languageTooltip: "言語を切り替え",
     languageMenuAriaLabel: "表示言語を選択",
+    backgroundTooltip: "背景",
+    backgroundMenuAriaLabel: "背景色",
+    backgroundOptionAriaLabel: (label) => `背景：${label}`,
+  },
+  background: {
+    default: "デフォルト",
+    white: "白",
+    dark: "ダーク",
+    cream: "クリーム",
+    mint: "ミント",
+    sky: "スカイ",
+    rose: "ローズ",
   },
   dock: {
     navAriaLabel: "キャンバス操作バー",

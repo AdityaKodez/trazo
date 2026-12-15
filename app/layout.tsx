@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import "./globals.css";
 
 const LOCALE_INIT_SCRIPT = `(function(){try{var k="trazo:locale",s=localStorage.getItem(k),l;if(s==="en"||s==="zh-CN"||s==="ja"){l=s}else{var c=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<c.length;i++){var r=(c[i]||"").toLowerCase();if(r==="zh"||r.indexOf("zh-")===0){l="zh-CN";break}if(r==="ja"||r.indexOf("ja-")===0){l="ja";break}if(r==="en"||r.indexOf("en-")===0){l="en";break}}}if(l&&document.documentElement.lang!==l){document.documentElement.lang=l}}catch(e){}})();`;
+const BACKGROUND_INIT_SCRIPT = `(function(){try{var k="trazo:canvas-background",s=localStorage.getItem(k);if(s==="dark"){document.documentElement.dataset.canvasDark="true"}else{delete document.documentElement.dataset.canvasDark}}catch(e){}})();`;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -108,6 +109,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BACKGROUND_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">
         <LocaleProvider>

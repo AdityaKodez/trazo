@@ -13,11 +13,13 @@ import { HomeView } from "@/components/trazo/home-view";
 import { LOCATE_SHAKE_DELAY_MS, useTrazoActions, useTrazoCanvasState, type StickerOffset } from "@/components/trazo/trazo-experience";
 import { CANVAS_SHOWCASE_CATEGORY, CANVAS_WORLD, canvasPlacements, canvasZones, clampCanvasStickerOffsetY, type ResolvedCanvasStickerPlacement } from "@/config/canvas";
 import { canvasPositionStyle, getCanvasViewportLayout } from "@/config/canvas-viewport";
+import { findBackgroundOption } from "@/config/background";
 import { getMessages } from "@/config/i18n/messages";
 import { resolveDisplayColor } from "@/config/palette";
 import { canvasTestimonials, type CanvasTestimonial } from "@/config/testimonials";
 import { playStickerPeelSound, playStickerPlaceSound, unlockAudioContext } from "@/lib/sound";
 import { getLoadedSticker, loadCategories, useStickerLoaderVersion } from "@/lib/sticker-loader";
+import { syncCanvasBackground, useCanvasBackground } from "@/lib/use-canvas-background";
 import { useLocale } from "@/lib/use-locale";
 import { cn } from "@/lib/utils";
 
@@ -265,6 +267,11 @@ const CanvasZoneLabel = memo(function CanvasZoneLabel({ zoneId }: { zoneId: Stic
 export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
   const { openStickerDetail, setStickerOffset } = useTrazoActions();
   const { paletteId, cameraTarget, locatedSticker, stickerOffsets, isResettingStickers } = useTrazoCanvasState();
+  const backgroundId = useCanvasBackground();
+  const background = findBackgroundOption(backgroundId);
+  useEffect(() => {
+    syncCanvasBackground();
+  }, [backgroundId]);
   const reduceMotion = useReducedMotion();
   const loaderVersion = useStickerLoaderVersion();
 
@@ -514,11 +521,27 @@ export function TrazoCanvas({ npmDownloads }: { npmDownloads: number | null }) {
       aria-roledescription={DEFAULT_CANVAS_MESSAGES.roleDescription ?? "canvas"}
       aria-label={DEFAULT_CANVAS_MESSAGES.regionAriaLabel}
       onScroll={(e) => { e.currentTarget.scrollLeft = 0; e.currentTarget.scrollTop = 0; }}
-      className={cn("winter-canvas relative h-dvh w-screen overflow-hidden select-none bg-background touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", isDragging ? "cursor-grabbing" : "cursor-grab")}
+      className={cn(
+        "relative h-dvh w-screen overflow-hidden select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        backgroundId === "default" ? "winter-canvas bg-background" : "bg-transparent",
+        isDragging ? "cursor-grabbing" : "cursor-grab",
+      )}
+      style={
+        backgroundId === "default"
+          ? undefined
+          : {
+              backgroundColor: background.color,
+              ["--background" as string]: background.dark ? "#1c1c1a" : background.color,
+              color: background.dark ? "#f4f4f5" : "#181715",
+              ["--foreground" as string]: background.dark ? "#f4f4f5" : "#181715",
+              ["--muted-foreground" as string]: background.dark ? "#a5a29c" : "#686662",
+              ["--scribble-ink" as string]: background.dark ? "#f4f4f5" : "#181715",
+            }
+      }
     >
       <CanvasRegionA11ySync viewportRef={viewportRef} />
       <m.div style={{ x: cameraX, y: cameraY, scale: reduceMotion ? 1 : paperScale, rotate: reduceMotion ? 0 : paperTilt }} className={cn("absolute left-1/2 top-1/2 size-0", isDragging && "will-change-transform")}>
-        <div aria-hidden style={{ width: 5600, height: 4000, left: -2800, top: -2000 }} className="paper-dot-grid pointer-events-none absolute" />
+        <div aria-hidden style={{ width: 5600, height: 4000, left: -2800, top: -2000, opacity: backgroundId === "default" ? 1 : background.dark ? 0.22 : 0.45 }} className="paper-dot-grid pointer-events-none absolute" />
         <div className="absolute left-0 top-[-22px] w-max -translate-x-1/2 -translate-y-1/2 sm:top-[-10px] md:top-0">
           <HomeView npmDownloads={npmDownloads} />
         </div>
